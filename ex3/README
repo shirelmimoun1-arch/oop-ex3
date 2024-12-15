@@ -1,0 +1,21 @@
+shirlel25,talia3
+325000057,211449483
+
+1.
+
+Choosing TreeMap data structure to store the ascii characters and their brightness:
+First we concluded that the best way to store each ascii character along with its brightness is by
+the Map structure. Then, according to the operations that need to be done on the data structure we
+decided to use the TreeMap whose advantages are as follow :
+Sorted Data: TreeMap maintains its keys in sorted order, which makes it suitable for range queries
+             and finding the closest value to a given key.
+    1) Efficient access to boundary values: The TreeMap can retrieve the minimum and maximum
+        keys in O(1) time using firstKey() and lastKey().
+        This way we can get the maximum and minimum brightness efficiently to calculate every
+        ascii character's brightness.
+    2) Efficient Queries: You can use ceilingKey() (smallest key greater than or equal to x) and floorKey()
+        (largest key less than or equal to x) to find the closest brightness values in O(log n) time.
+        This allows us to find the closest brightness value to a sub-image efficiently.
+Memory-wise, the TreeMap is better than a HashMap because it requires less memory.
+In HashSet it allocates memory for all the table, even if its not full.
+In the TreeMap it allocates memory for each element at a time.
