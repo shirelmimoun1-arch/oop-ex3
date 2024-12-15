@@ -1,23 +1,139 @@
 package image_char_matching;
 
+import java.util.*;
+
 public class SubImgCharMatcher {
-    
+    private HashMap<Double, Character> brightnessAsciiMapStep1;
+    private double maxBrightness;
+    private double minBrightness;
+    private TreeMap<Double, Character> brightnessAsciiMapStep2;
 
     public SubImgCharMatcher(char[] charset){
-
+        this.brightnessAsciiMapStep1 = new HashMap<Double, Character>();
+        this.brightnessAsciiMapStep2 = new TreeMap<Double, Character>();
+        this.maxBrightness = 0;
+        this.minBrightness = 1;
+        createAsciiBrightnessMapStep1(charset);
+        createAsciiBrightnessMapStep2(brightnessAsciiMapStep1);
     }
 
+    /**
+     * Creates a HashMap of brightness values as keys and ascii characters as values from the sorted array,
+     * so that the ascii character with the lower value will be added first.
+     * @param asciiCharSet
+     */
+    private void createAsciiBrightnessMapStep1(char[] asciiCharSet){
+        for (Character asciiChar : asciiCharSet){
+            double charBrightness = createAsciiCharBrightnessValue(asciiChar);
+            updateMaxMinBrightness(charBrightness);
+            if (brightnessAsciiMapStep1.containsKey(charBrightness)){
+                if(brightnessAsciiMapStep1.get(charBrightness) < asciiChar){
+                    continue;
+                }
+            }
+            else {
+                brightnessAsciiMapStep1.put(charBrightness, asciiChar);
+            }
+        }
+    }
+
+    /**
+     * Creates the TreeMap of the normalized brightness as key, and the ascii character as value.
+     * @param brightnessAsciiMapStep1
+     */
+    private void createAsciiBrightnessMapStep2(HashMap<Double, Character> brightnessAsciiMapStep1) {
+        for (HashMap.Entry<Double, Character> entry : brightnessAsciiMapStep1.entrySet()){
+            double newBrightness = (entry.getKey() - minBrightness) / (maxBrightness - minBrightness);
+            brightnessAsciiMapStep2.put(newBrightness, entry.getValue());
+        }
+    }
+
+    private boolean updateMaxMinBrightness(double charBrightness){
+        if (charBrightness > maxBrightness){
+            maxBrightness = charBrightness;
+            return true;
+        }
+        if (charBrightness < minBrightness){
+            minBrightness = charBrightness;
+            return true;
+        }
+        return false;
+    }
+
+    private double createAsciiCharBrightnessValue(char asciiChar) {
+        boolean[][] asciiCharArray = CharConverter.convertToBoolArray(asciiChar);
+        int numOfWhite = 0;
+        for(int y = 0 ; y < CharConverter.DEFAULT_PIXEL_RESOLUTION ; y++) {
+            for(int x = 0 ; x < CharConverter.DEFAULT_PIXEL_RESOLUTION ; x++) {
+                if (asciiCharArray[y][x]){
+                    numOfWhite++;
+                }
+            }
+        }
+        return (numOfWhite / Math.pow(CharConverter.DEFAULT_PIXEL_RESOLUTION, 2));
+    }
+
+    /**
+     * Matches the ascii character to the given sub-image by the closest brightness.
+     * Creating the normalized brightness-char map if its empty.
+     * @param brightness The brightness of the sub-image.
+     * @return The ascii character closest in brightness to the brightness of the sub-image.
+     */
     public char getCharByImageBrightness(double brightness){
-
+        if (brightnessAsciiMapStep2.isEmpty()){
+            createAsciiBrightnessMapStep2(brightnessAsciiMapStep1);
+        }
+        Double closestFromBottom = brightnessAsciiMapStep2.floorKey(brightness);
+        Double closestFromAbove = brightnessAsciiMapStep2.ceilingKey(brightness);
+        if (closestFromBottom == null) {
+            return brightnessAsciiMapStep2.get(closestFromAbove); // No smaller key, return ceiling
+        }
+        if (closestFromAbove == null) {
+            return brightnessAsciiMapStep2.get(closestFromBottom); // No larger key, return floor
+        }
+        // Compare which key is closer
+        return (Math.abs(brightness - closestFromBottom) <= Math.abs(closestFromAbove - brightness)) ?
+                brightnessAsciiMapStep2.get(closestFromBottom) :
+                brightnessAsciiMapStep2.get(closestFromAbove);
     }
 
+    /**
+     * Adds an ascii character and its value to the two ascii maps.
+     * Updates the max and min brightness. If one of them is changed, then resets the normalized brightness
+     * TreeMap.
+     * @param c An ascii character to add to the collection.
+     */
     public void addChar(char c){
-
+        if(brightnessAsciiMapStep1.containsValue(c)){
+            return;
+        }
+        double charBrightness = createAsciiCharBrightnessValue(c);
+        if (brightnessAsciiMapStep1.containsKey(charBrightness)){
+            if (brightnessAsciiMapStep1.get(charBrightness) <= c){
+                return;
+            }
+        }
+        boolean maxOrMinBrightnessChanged = updateMaxMinBrightness(charBrightness);
+        if (maxOrMinBrightnessChanged){
+            brightnessAsciiMapStep2.clear();
+        }
+        brightnessAsciiMapStep1.put(charBrightness, c);
     }
 
-
-    public void removeChar(char c) {
-
+    /**
+     * Removes an ascii character from the two ascii maps. Checks if the min or max brightness values
+     * have changes, and change the maps accordingly.
+     * @param c An ascii character to remove from the collection.
+     */
+    public void removeChar(char c){
+        if (!brightnessAsciiMapStep1.containsValue(c)){
+            return;
+        }
+        double charBrightness = createAsciiCharBrightnessValue(c);
+        if (charBrightness == maxBrightness || c == minBrightness){
+            brightnessAsciiMapStep2.clear();
+        }
+        brightnessAsciiMapStep1.remove(charBrightness);
     }
 
 }
