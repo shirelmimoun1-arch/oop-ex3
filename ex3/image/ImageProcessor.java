@@ -7,5 +7,5 @@ public class ImageProcessor {
 
     public ImageProcessor(Image image, int resolution) {}
 
-    public ArrayList<Image> padderAndDivider(Image image, int resolution) {}
+//    public ArrayList<Image> padderAndDivider(Image image, int resolution) {}
 }
