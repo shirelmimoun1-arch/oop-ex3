@@ -105,7 +105,7 @@ public class ImageProcessor {
     }
 
 
-    private double calcImageBrightness(Image image) {
+    public double subImageBrightness(Image image) {
         int width = image.getWidth();
         int height = image.getHeight();
         int numPixels = width * height;

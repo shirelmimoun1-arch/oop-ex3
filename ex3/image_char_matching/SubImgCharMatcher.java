@@ -3,14 +3,14 @@ package image_char_matching;
 import java.util.*;
 
 public class SubImgCharMatcher {
-    private HashMap<Double, Character> brightnessAsciiMapStep1;
-    private double maxBrightness;
-    private double minBrightness;
-    private TreeMap<Double, Character> brightnessAsciiMapStep2;
+    public HashMap<Double, Character> brightnessAsciiMapStep1;
+    public double maxBrightness;
+    public double minBrightness;
+    public TreeMap<Double, Character> brightnessAsciiMapStep2;
 
     public SubImgCharMatcher(char[] charset){
-        this.brightnessAsciiMapStep1 = new HashMap<Double, Character>();
-        this.brightnessAsciiMapStep2 = new TreeMap<Double, Character>();
+        this.brightnessAsciiMapStep1 = new HashMap<>();
+        this.brightnessAsciiMapStep2 = new TreeMap<>();
         this.maxBrightness = 0;
         this.minBrightness = 1;
         createAsciiBrightnessMapStep1(charset);
