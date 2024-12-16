@@ -1,5 +1,7 @@
 package ascii_art;
 
+import ascii_output.ConsoleAsciiOutput;
+import ascii_output.HtmlAsciiOutput;
 import image.Image;
 import image.ImageProcessor;
 import image_char_matching.SubImgCharMatcher;
@@ -12,7 +14,10 @@ import java.util.Set;
 
 public class AsciiArtAlgorithm {
     public static final String IMAGE_PATH = "cat.jpeg";
-    public static final String BOARD_PATH = "r/Users/shirelmimoun/IdeaProjects/ex3git/ex3/ascii_art";
+    public static final String BOARD_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/board.jpeg";
+    public static final String CAT_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/cat.jpeg";
+    public static final String MOANA_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/Moana.jpeg";
+
 
     private Image image;
     private int resolution;
@@ -21,11 +26,10 @@ public class AsciiArtAlgorithm {
     private SubImgCharMatcher charMatcher;
     private ImageProcessor imageProcessor;
 
-    public AsciiArtAlgorithm(String imagePath, int resolution, char[] asciiChars){
-        try{
+    public AsciiArtAlgorithm(String imagePath, int resolution, char[] asciiChars) {
+        try {
             this.image = new Image(imagePath);
-        }
-        catch (IOException e){
+        } catch (IOException e) {
             e.printStackTrace();
         }
         this.resolution = resolution;
@@ -37,7 +41,7 @@ public class AsciiArtAlgorithm {
         this.imageProcessor = new ImageProcessor(this.image, this.resolution);
     }
 
-    public char[][] run(){
+    public char[][] run() {
         ArrayList<Image> subImages = imageProcessor.padderAndDivider();
         int numOfRows = subImages.size() / this.resolution;
         char[][] asciiImage = new char[numOfRows][this.resolution];
@@ -50,11 +54,25 @@ public class AsciiArtAlgorithm {
         }
         return asciiImage;
     }
+    public static char[] getPrintableAsciiChars() {
+        char[] asciiChars = new char[126 - 32 + 1]; // Size: 95 printable characters
+        for (int i = 32; i <= 126; i++) {
+            asciiChars[i - 32] = (char) i;
+        }
+        return asciiChars;
+    }
 
     public static void main(String[] args) {
-        char[] asciiChars = {'m', 'o'};
-        AsciiArtAlgorithm a = new AsciiArtAlgorithm(BOARD_PATH, 2, asciiChars);
-        System.out.println(a.run());
+        char[] asciiChars = {'0','1','2','3','4','5'};
+        //char[] asciiChars = getPrintableAsciiChars(); // Use all printable ASCII characters
+
+        AsciiArtAlgorithm a = new AsciiArtAlgorithm(MOANA_PATH, 256, asciiChars);
+        char[][] res = a.run();
+//        ConsoleAsciiOutput consoleAsciiOutput = new ConsoleAsciiOutput();
+//        consoleAsciiOutput.out(res);
+        HtmlAsciiOutput htmlAsciiOutput = new HtmlAsciiOutput("cat1.html", "Courier New");
+        htmlAsciiOutput.out(res);
 
     }
 }
+

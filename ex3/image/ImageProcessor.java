@@ -8,8 +8,8 @@ import java.util.ArrayList;
  */
 public class ImageProcessor {
     private Image image;
-    private int widthImage;
-    private int heightImage;
+//    private int widthImage;
+//    private int heightImage;
     private int resolution;
 
     /**
@@ -20,8 +20,8 @@ public class ImageProcessor {
      */
     public ImageProcessor(Image image, int resolution) {
         this.image = image;
-        this.widthImage = image.getWidth();
-        this.heightImage = image.getHeight();
+//        this.widthImage = image.getWidth();
+//        this.heightImage = image.getHeight();
         this.resolution = resolution;
     }
 
@@ -31,8 +31,8 @@ public class ImageProcessor {
      * @return ArrayList of images
      */
     public ArrayList<Image> padderAndDivider() {
-        Image paddedImage = padderImage();
-        return divideImage(paddedImage);
+        Image padderImage = padderImage();
+        return divideImage(padderImage);
     }
 
     private boolean isPowerOfTwo(int n) {
@@ -57,12 +57,12 @@ public class ImageProcessor {
     }
 
     private Image padderImage() {
-        int[] newSize = closePower2(heightImage, widthImage);
+        int[] newSize = closePower2(image.getHeight(), image.getWidth());
         int newHeight = newSize[0];
         int newWidth = newSize[1];
         //for simetry padder:
-        int padTop = (newHeight - heightImage) / 2;
-        int padLeft = (newWidth - widthImage) / 2;
+        int padTop = (newHeight - image.getHeight()) / 2;
+        int padLeft = (newWidth - image.getWidth()) / 2;
         Color[][] newPixelArray = new Color[newHeight][newWidth];
         // Fill with white
         for (int i = 0; i < newHeight; i++) {
@@ -71,19 +71,17 @@ public class ImageProcessor {
             }
         }
         // Copy original image
-        for (int i = 0; i < heightImage; i++) {
-            for (int j = 0; j < widthImage; j++) {
+        for (int i = 0; i < image.getHeight(); i++) {
+            for (int j = 0; j < image.getWidth(); j++) {
                 newPixelArray[i + padTop][j + padLeft] = image.getPixel(i, j);
             }
         }
-        this.widthImage = newWidth;
-        this.heightImage = newHeight;
         return new Image(newPixelArray, newWidth, newHeight);
     }
 
-    private ArrayList<Image> divideImage(Image paddedImage) {
-        int subImageWidth = paddedImage.getWidth() / this.resolution;
-        int subImageHeight = paddedImage.getHeight() / this.resolution;
+    private ArrayList<Image> divideImage(Image padderImage) {
+        int subImageWidth = padderImage.getWidth() / this.resolution;
+        int subImageHeight = padderImage.getHeight() / this.resolution;
         ArrayList<Image> subImages = new ArrayList<>();
         // for create subImage:
         for (int row = 0; row < this.resolution; row++) {
@@ -94,7 +92,7 @@ public class ImageProcessor {
                     for (int j = 0; j < subImageWidth; j++) {
                         int x = row * subImageHeight + i;
                         int y = col * subImageWidth + j;
-                        subPixelArray[i][j] = image.getPixel(x, y);
+                        subPixelArray[i][j] = padderImage.getPixel(x, y);
                     }
                 }
                 Image subImage = new Image(subPixelArray, subImageWidth, subImageHeight);

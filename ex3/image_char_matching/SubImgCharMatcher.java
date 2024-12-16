@@ -49,15 +49,16 @@ public class SubImgCharMatcher {
     }
 
     private boolean updateMaxMinBrightness(double charBrightness){
+        boolean flagMaxOrMinChanged = false;
         if (charBrightness > maxBrightness){
             maxBrightness = charBrightness;
-            return true;
+            flagMaxOrMinChanged = true;
         }
         if (charBrightness < minBrightness){
             minBrightness = charBrightness;
-            return true;
+            flagMaxOrMinChanged = true;
         }
-        return false;
+        return flagMaxOrMinChanged;
     }
 
     private double createAsciiCharBrightnessValue(char asciiChar) {
