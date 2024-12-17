@@ -7,8 +7,14 @@ import java.util.ArrayList;
  * This class represents an image processor that can pad and divide an image into smaller images.
  */
 public class ImageProcessor {
+    public static final double RED_FACTOR = 0.2126;
+    public static final double GREEN_FACTOR = 0.7152;
+    public static final double BLUE_FACTOR = 0.0722;
+    public static final double MAX_COLOR_VALUE = 255.0;
+
     private Image image;
     private int resolution ;
+
 
     /**
      * Constructor for ImageProcessor
@@ -26,10 +32,17 @@ public class ImageProcessor {
      *
      * @return ArrayList of images
      */
-    public ArrayList<Image> padderAndDivider() {
+    public ArrayList<ArrayList<Image>> padderAndDivider() {
         Image padderImage = padderImage();
         return divideImage(padderImage);
     }
+    public int getResolution(){
+        return this.resolution;
+    }
+    public void setResolution(int newResolution){
+        this.resolution = newResolution;
+    }
+
 
     private boolean isPowerOfTwo(int n) {
         return n > 0 && (n & (n - 1)) == 0;
@@ -75,12 +88,13 @@ public class ImageProcessor {
         return new Image(newPixelArray, newWidth, newHeight);
     }
 
-    private ArrayList<Image> divideImage(Image padderImage) {
+    private  ArrayList<ArrayList<Image>> divideImage(Image padderImage) {
         int subImageWidth = padderImage.getWidth() / this.resolution;
         int subImageHeight = padderImage.getHeight() / this.resolution;
-        ArrayList<Image> subImages = new ArrayList<>();
+        ArrayList<ArrayList<Image>> subImagesMatrix = new ArrayList<>();
         // for create subImage:
         for (int row = 0; row < this.resolution; row++) {
+            ArrayList<Image> rowImages = new ArrayList<>();
             for (int col = 0; col < this.resolution; col++) {
                 Color[][] subPixelArray = new Color[subImageHeight][subImageWidth];
 
@@ -92,10 +106,11 @@ public class ImageProcessor {
                     }
                 }
                 Image subImage = new Image(subPixelArray, subImageWidth, subImageHeight);
-                subImages.add(subImage);
+                rowImages.add(subImage);
             }
+            subImagesMatrix.add(rowImages);
         }
-        return subImages;
+        return subImagesMatrix;
     }
 
 
@@ -110,12 +125,12 @@ public class ImageProcessor {
                 int red = pixel.getRed();
                 int green = pixel.getGreen();
                 int blue = pixel.getBlue();
-                double grey = red * 0.2126 + green * 0.7152 + blue * 0.0722;
+                double grey = red * RED_FACTOR + green * GREEN_FACTOR + blue * BLUE_FACTOR;
                 sumGrey += grey;
             }
         }
         double avgGrey = sumGrey / numPixels;
-        return avgGrey / 255.0;
+        return avgGrey / MAX_COLOR_VALUE;
     }
 }
 

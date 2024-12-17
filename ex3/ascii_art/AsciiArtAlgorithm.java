@@ -14,13 +14,11 @@ public class AsciiArtAlgorithm {
     public static final String BOARD_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/board.jpeg";
     public static final String CAT_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/cat.jpeg";
     public static final String MOANA_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/Moana.jpeg";
-    public static final int DEFAULT_RESOLUTION = 2;
 
-    private Image image;
-    public int resolution;
+    public Image image;
     private ArrayList<ArrayList<Integer>> subImageBrightness;
     public SubImgCharMatcher charMatcher;
-    private ImageProcessor imageProcessor;
+    public ImageProcessor imageProcessor;
 
     public AsciiArtAlgorithm(String imagePath, int resolution, char[] asciiChars) throws IOException {
         try {
@@ -28,21 +26,24 @@ public class AsciiArtAlgorithm {
         } catch (IOException e) {
             throw e;
         }
-        this.resolution = resolution;
         this.charMatcher = new SubImgCharMatcher(asciiChars);
-        this.imageProcessor = new ImageProcessor(this.image, this.resolution);
+        this.imageProcessor = new ImageProcessor(this.image, resolution);
+    }
+    public  Image getImage() {
+        return this.image;
     }
 
-
     public char[][] run() {
-        ArrayList<Image> subImages = imageProcessor.padderAndDivider();
-        int numOfRows = subImages.size() / this.resolution;
-        char[][] asciiImage = new char[numOfRows][this.resolution];
+        ArrayList<ArrayList<Image>> subImages = imageProcessor.padderAndDivider();
+        //ArrayList<Image> subImages = imageProcessor.padderAndDivider();
+        int numOfRows = subImages.size();
+        int numOfCols = subImages.get(0).size();
+        char[][] asciiImage = new char[numOfRows][numOfCols];
         for (int i = 0; i < numOfRows; i++) {
-            for (int j = 0; j < this.resolution; j++) {
-                Image subImage = subImages.get(i * this.resolution + j);
-                double subBrightness = this.imageProcessor.subImageBrightness(subImage);
-                asciiImage[i][j] = this.charMatcher.getCharByImageBrightness(subBrightness);
+            for (int j = 0; j < numOfCols; j++) {
+                Image subImage = subImages.get(i).get(j);
+                double subImageBrightness = this.imageProcessor.subImageBrightness(subImage);
+                asciiImage[i][j] = this.charMatcher.getCharByImageBrightness(subImageBrightness);
             }
         }
         return asciiImage;
@@ -62,18 +63,18 @@ public class AsciiArtAlgorithm {
         }
         return asciiChars;
     }
-
-    public static void main(String[] args) throws IOException {
-        //char[] asciiChars = {'m','o','a','n','1','a','2','3','4'};
-        //char[] asciiChars = getPrintableAsciiChars(); // Use all printable ASCII characters
-        char[] asciiChars = getNumberAsciiChars(20);
-        AsciiArtAlgorithm a = new AsciiArtAlgorithm(MOANA_PATH, DEFAULT_RESOLUTION, asciiChars);
-        char[][] res = a.run();
-//        ConsoleAsciiOutput consoleAsciiOutput = new ConsoleAsciiOutput();
-//        consoleAsciiOutput.out(res);
-        HtmlAsciiOutput htmlAsciiOutput = new HtmlAsciiOutput("cat1.html", "Courier New");
-        htmlAsciiOutput.out(res);
-
-    }
+//
+//    public static void main(String[] args) throws IOException {
+//        //char[] asciiChars = {'m','o','a','n','1','a','2','3','4'};
+//        //char[] asciiChars = getPrintableAsciiChars(); // Use all printable ASCII characters
+//        char[] asciiChars = getNumberAsciiChars(20);
+//        AsciiArtAlgorithm a = new AsciiArtAlgorithm(MOANA_PATH, Shell.r, asciiChars);
+//        char[][] res = a.run();
+////        ConsoleAsciiOutput consoleAsciiOutput = new ConsoleAsciiOutput();
+////        consoleAsciiOutput.out(res);
+//        HtmlAsciiOutput htmlAsciiOutput = new HtmlAsciiOutput("cat1.html", "Courier New");
+//        htmlAsciiOutput.out(res);
+//
+//    }
 }
 

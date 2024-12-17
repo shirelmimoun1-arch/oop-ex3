@@ -15,15 +15,12 @@ public class Image {
     private final Color[][] pixelArray;
     private final int width;
     private final int height;
-    public static int minRes;
-    public static int maxRes;
+
 
     public Image(String filename) throws IOException {
         BufferedImage im = ImageIO.read(new File(filename));
         this.width = im.getWidth();
         this.height = im.getHeight();
-        minRes = Math.max(1,this.width/this.height);
-        maxRes = this.width;
 
 
         pixelArray = new Color[height][width];
