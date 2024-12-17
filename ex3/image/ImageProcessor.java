@@ -15,7 +15,6 @@ public class ImageProcessor {
     private final Image image;
     private int resolution ;
 
-
     /**
      * Constructor for ImageProcessor
      *
@@ -36,9 +35,11 @@ public class ImageProcessor {
         Image padderImage = padderImage();
         return divideImage(padderImage);
     }
+
     public int getResolution(){
         return this.resolution;
     }
+
     public void setResolution(int newResolution){
         this.resolution = newResolution;
     }

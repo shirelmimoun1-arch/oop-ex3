@@ -35,7 +35,6 @@ public class AsciiArtAlgorithm {
 
     public char[][] run() {
         ArrayList<ArrayList<Image>> subImages = imageProcessor.padderAndDivider();
-        //ArrayList<Image> subImages = imageProcessor.padderAndDivider();
         int numOfRows = subImages.size();
         int numOfCols = subImages.get(0).size();
         char[][] asciiImage = new char[numOfRows][numOfCols];

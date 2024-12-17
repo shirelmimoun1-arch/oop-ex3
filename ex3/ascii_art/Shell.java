@@ -262,4 +262,5 @@ public class Shell {
 
 // TODO:
 //  1) Did we make the exceptions right?
-//  2)
+//  2) If we make getter and setter to resolution in ImageProcess dont we need to make it public?
+//  3) See if we can you the helper func in line 229 to the func in 199. (from chet)
