@@ -1,0 +1,135 @@
+package ascii_art;
+
+import java.io.IOException;
+
+public class Shell {
+    //    public static final String IMAGE_PATH = "cat.jpeg";
+    public static final String BOARD_PATH = "/Users/shirelmimoun/IdeaProjects/ex3git/board.jpeg";
+    public static final String CAT_PATH = "/Users/shirelmimoun/IdeaProjects/ex3git/cat.jpeg";
+    //    public static final String MOANA_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/Moana.jpeg";
+    public static final char[] DEAFAULT_ASCII_CHARS = {'0', '1', '2', '3', '4', '5', '6', '7', '9', '8'};
+    public static final String PROMPT_MESSAGE = ">>> ";
+    public static final String EXIT_MESSAGE = "exit";
+    public static final String CHARS_MESSAGE = "chars";
+    public static final String ADD_MESSAGE = "add";
+    public static final String REMOVE_MESSAGE = "remove";
+    public static final String ALL_MESSAGE = "all";
+    public static final String SPACE_MESSAGE = "space";
+    public static final String SPACE = " ";
+    public static final String HYPHEN = "-";
+    public static final String ADD_ERROR_MESSAGE = "Did not add due to incorrect format.";
+    public static final String REMOVE_ERROR_MESSAGE = "Did not remove due to incorrect format.";
+
+    private AsciiArtAlgorithm asciiAlgorithm;
+
+    public Shell() {}
+
+    public void run(String imageName){
+        String userInput;
+        try {
+            this.asciiAlgorithm = new AsciiArtAlgorithm(imageName, 2, DEAFAULT_ASCII_CHARS);
+        }
+        catch(IOException e){
+            return;
+        }
+        do {
+            System.out.print(PROMPT_MESSAGE);
+            userInput = KeyboardInput.readLine();
+            if (userInput.startsWith(CHARS_MESSAGE)) {
+                printAsciiList();
+            }
+            else if (userInput.startsWith(ADD_MESSAGE) || userInput.startsWith(REMOVE_MESSAGE)) {
+                try {
+                    handleAddAndRemoveRequest(userInput);
+                }
+                catch (AddIOException e){
+                    System.out.println(e.getMessage());
+                }
+                catch (RemoveIOException e){
+                    System.out.println(e.getMessage());
+                }
+            }
+        } while (!userInput.equals(EXIT_MESSAGE));
+    }
+
+    private void handleAddAndRemoveRequest(String userInput) throws AddIOException, RemoveIOException {
+        String[] parts = userInput.split(SPACE);
+        String command = parts[0];
+        String operation = parts[1];
+        if (operation.length() == 1) {
+            addOrRemoveSingleChar(operation, command);
+        }
+        else if (operation.equals(ALL_MESSAGE)) {
+            addOrRemoveAllAsciiCharacters(command);
+        }
+        else if (operation.equals(SPACE_MESSAGE)){
+            addOrRemoveWithParameter(command, SPACE.charAt(0));
+        }
+        else if (operation.contains(HYPHEN)){
+            addOrRemoveRangeOfCharacters(operation, command);
+        }
+        else {
+            throwAddOrRemoveException(command);
+        }
+    }
+
+    private void addOrRemoveWithParameter(String command, char charToAddOrRemove) {
+        if (command.equals(ADD_MESSAGE)){
+            this.asciiAlgorithm.charMatcher.addChar(charToAddOrRemove);
+        }
+        else {
+            this.asciiAlgorithm.charMatcher.removeChar(charToAddOrRemove);
+        }
+    }
+
+    private void throwAddOrRemoveException(String command) throws AddIOException, RemoveIOException {
+        if(command.equals(ADD_MESSAGE)){
+            throw new AddIOException(ADD_ERROR_MESSAGE);
+        }
+        else {
+            throw new RemoveIOException(REMOVE_ERROR_MESSAGE);
+        }
+    }
+
+    private void addOrRemoveRangeOfCharacters(String command, String userInput) throws AddIOException, RemoveIOException {
+        String[] parts = command.split(HYPHEN);
+        if (parts.length != 2 || parts[0].length() != 1 || parts[1].length() != 1) {
+            throwAddOrRemoveException(command);
+        }
+        char smallChar = parts[0].charAt(0) < parts[1].charAt(0) ? parts[0].charAt(0) : parts[1].charAt(0);
+        char bigChar = parts[0].charAt(0) < parts[1].charAt(0) ? parts[1].charAt(0) : parts[0].charAt(0);
+        for (char i = smallChar; i <= bigChar; i++) {
+            addOrRemoveWithParameter(userInput, i);
+        }
+    }
+
+    private void addOrRemoveSingleChar(String operation, String command)
+    throws AddIOException, RemoveIOException {
+        char charToAdd = operation.charAt(0);
+        if (charToAdd >= 32 && charToAdd <= 126) {
+            addOrRemoveWithParameter(command, charToAdd);
+        }
+        else {
+            throwAddOrRemoveException(command);
+        }
+    }
+
+    private void addOrRemoveAllAsciiCharacters(String userInput) {
+        for (char i = 32; i <= 126; i++) {
+            addOrRemoveWithParameter(userInput, i);
+        }
+    }
+
+    private void printAsciiList(){
+        for (Character asciiCar: this.asciiAlgorithm.charMatcher.getAsciiList()){
+            System.out.print(asciiCar);
+        }
+        System.out.println();
+    }
+
+    public static void main(String[] args) {
+        Shell shell = new Shell();
+        shell.run(args[0]);
+    }
+
+}

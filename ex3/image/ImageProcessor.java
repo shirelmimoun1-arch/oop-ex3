@@ -8,8 +8,6 @@ import java.util.ArrayList;
  */
 public class ImageProcessor {
     private Image image;
-//    private int widthImage;
-//    private int heightImage;
     private int resolution;
 
     /**
@@ -20,8 +18,6 @@ public class ImageProcessor {
      */
     public ImageProcessor(Image image, int resolution) {
         this.image = image;
-//        this.widthImage = image.getWidth();
-//        this.heightImage = image.getHeight();
         this.resolution = resolution;
     }
 

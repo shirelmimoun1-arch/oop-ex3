@@ -3,18 +3,28 @@ package image_char_matching;
 import java.util.*;
 
 public class SubImgCharMatcher {
+    public ArrayList<Character> asciiArray;
     public HashMap<Double, Character> brightnessAsciiMapStep1;
     public double maxBrightness;
     public double minBrightness;
     public TreeMap<Double, Character> brightnessAsciiMapStep2;
 
     public SubImgCharMatcher(char[] charset){
+        this.asciiArray = new ArrayList<>();
+        for (char c : charset) {
+            this.asciiArray.add(c);
+        }
+        Collections.sort(this.asciiArray);
         this.brightnessAsciiMapStep1 = new HashMap<>();
         this.brightnessAsciiMapStep2 = new TreeMap<>();
         this.maxBrightness = 0;
         this.minBrightness = 1;
         createAsciiBrightnessMapStep1(charset);
         createAsciiBrightnessMapStep2(brightnessAsciiMapStep1);
+    }
+
+    public ArrayList<Character> getAsciiList(){
+        return this.asciiArray;
     }
 
     /**
@@ -50,11 +60,11 @@ public class SubImgCharMatcher {
 
     private boolean updateMaxMinBrightness(double charBrightness){
         boolean flagMaxOrMinChanged = false;
-        if (charBrightness > maxBrightness){
+        if (charBrightness >= maxBrightness){
             maxBrightness = charBrightness;
             flagMaxOrMinChanged = true;
         }
-        if (charBrightness < minBrightness){
+        if (charBrightness <= minBrightness){
             minBrightness = charBrightness;
             flagMaxOrMinChanged = true;
         }
@@ -111,6 +121,7 @@ public class SubImgCharMatcher {
         double charBrightness = createAsciiCharBrightnessValue(c);
         if (brightnessAsciiMapStep1.containsKey(charBrightness)){
             if (brightnessAsciiMapStep1.get(charBrightness) <= c){
+                this.asciiArray.add(c); // TODO: check if its okay;
                 return;
             }
         }
@@ -118,7 +129,8 @@ public class SubImgCharMatcher {
         if (maxOrMinBrightnessChanged){
             brightnessAsciiMapStep2.clear();
         }
-        brightnessAsciiMapStep1.put(charBrightness, c);
+        this.brightnessAsciiMapStep1.put(charBrightness, c);
+        this.asciiArray.add(c);
     }
 
     /**
@@ -135,6 +147,7 @@ public class SubImgCharMatcher {
             brightnessAsciiMapStep2.clear();
         }
         brightnessAsciiMapStep1.remove(charBrightness);
+        this.asciiArray.remove(Character.valueOf(c));
     }
 
 }
