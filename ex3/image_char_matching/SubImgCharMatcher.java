@@ -10,10 +10,11 @@ public class SubImgCharMatcher {
     public double maxBrightness;
     public double minBrightness;
     public TreeMap<Double, Character> brightnessAsciiMapStep2;
-    public String kindOfRound = Shell.ABSOLUTE_ROUND;
+    public String kindOfRound;
 
 
     public SubImgCharMatcher(char[] charset) {
+        this.kindOfRound = Shell.ABSOLUTE_ROUND;
         this.asciiArray = new TreeSet<>();
         for (char c : charset) {
             this.asciiArray.add(c);

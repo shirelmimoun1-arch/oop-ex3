@@ -14,9 +14,10 @@ public class AsciiArtAlgorithm {
     public static final String MOANA_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/Moana.jpeg";
 
     public Image image;
-    private ArrayList<ArrayList<Integer>> subImageBrightness;
     public SubImgCharMatcher charMatcher;
     public ImageProcessor imageProcessor;
+
+    private ArrayList<ArrayList<Integer>> subImageBrightness;
 
     public AsciiArtAlgorithm(String imagePath, int resolution, char[] asciiChars) throws IOException {
         try {

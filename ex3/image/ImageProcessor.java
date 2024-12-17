@@ -43,7 +43,6 @@ public class ImageProcessor {
         this.resolution = newResolution;
     }
 
-
     private boolean isPowerOfTwo(int n) {
         return n > 0 && (n & (n - 1)) == 0;
     }
@@ -112,7 +111,6 @@ public class ImageProcessor {
         }
         return subImagesMatrix;
     }
-
 
     public double subImageBrightness(Image image) {
         int width = image.getWidth();
