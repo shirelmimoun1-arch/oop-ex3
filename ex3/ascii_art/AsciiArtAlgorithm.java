@@ -1,13 +1,11 @@
 package ascii_art;
 
-import ascii_output.HtmlAsciiOutput;
 import image.Image;
 import image.ImageProcessor;
 import image_char_matching.SubImgCharMatcher;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
 
 public class AsciiArtAlgorithm {
     public static final String IMAGE_PATH = "cat.jpeg";
@@ -29,6 +27,7 @@ public class AsciiArtAlgorithm {
         this.charMatcher = new SubImgCharMatcher(asciiChars);
         this.imageProcessor = new ImageProcessor(this.image, resolution);
     }
+
     public  Image getImage() {
         return this.image;
     }
@@ -49,20 +48,20 @@ public class AsciiArtAlgorithm {
         return asciiImage;
     }
 
-    private static char[] getPrintableAsciiChars() {
-        char[] asciiChars = new char[126 - 32 + 1]; // Size: 95 printable characters
-        for (int i = 32; i <= 126; i++) {
-            asciiChars[i - 32] = (char) i;
-        }
-        return asciiChars;
-    }
-    public static char[] getNumberAsciiChars(int number) {
-        char[] asciiChars = new char[number];
-        for (int i = 0; i <number; i++) {
-            asciiChars[i] = (char)('0'+i);
-        }
-        return asciiChars;
-    }
+//    private static char[] getPrintableAsciiChars() {
+//        char[] asciiChars = new char[126 - 32 + 1]; // Size: 95 printable characters
+//        for (int i = 32; i <= 126; i++) {
+//            asciiChars[i - 32] = (char) i;
+//        }
+//        return asciiChars;
+//    }
+//    public static char[] getNumberAsciiChars(int number) {
+//        char[] asciiChars = new char[number];
+//        for (int i = 0; i <number; i++) {
+//            asciiChars[i] = (char)('0'+i);
+//        }
+//        return asciiChars;
+//    }
 //
 //    public static void main(String[] args) throws IOException {
 //        //char[] asciiChars = {'m','o','a','n','1','a','2','3','4'};

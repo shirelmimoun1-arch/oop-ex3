@@ -12,7 +12,7 @@ public class ImageProcessor {
     public static final double BLUE_FACTOR = 0.0722;
     public static final double MAX_COLOR_VALUE = 255.0;
 
-    private Image image;
+    private final Image image;
     private int resolution ;
 
 

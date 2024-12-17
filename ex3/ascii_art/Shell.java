@@ -8,9 +8,8 @@ import java.io.IOException;
 
 public class Shell {
     //    public static final String IMAGE_PATH = "cat.jpeg";
-    public static final String BOARD_PATH = "/Users/shirelmimoun/IdeaProjects/ex3git/board.jpeg";
-    public static final String CAT_PATH = "/Users/shirelmimoun/IdeaProjects/ex3git/cat.jpeg";
-    //    public static final String MOANA_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/Moana.jpeg";
+//    public static final String BOARD_PATH = "/Users/shirelmimoun/IdeaProjects/ex3git/board.jpeg";
+//    public static final String CAT_PATH = "/Users/shirelmimoun/IdeaProjects/ex3git/cat.jpeg";
     public static final char[] DEAFAULT_ASCII_CHARS = {'0', '1', '2', '3', '4', '5', '6', '7', '9', '8'};
     public static final String PROMPT_MESSAGE = ">>> ";
     public static final String EXIT_MESSAGE = "exit ";
@@ -38,98 +37,66 @@ public class Shell {
     public static final String RESOLUTION_OUT_OF_RANGE_MESSAGE = "Did not change resolution due to " +
             "exceeding boundaries.";
     public static final String RESOLUTION_SET = "Resolution set to %s.";
-    public static final String RESOLUTION_ERROR_MESSAGE= "Did not change resolution due to incorrect format.";
-    public static final String OUTPUT_ERROR_MESSAGE = "Did not change output method due to incorrect format.";
+    public static final String RESOLUTION_ERROR_MESSAGE =
+            "Did not change resolution due to incorrect format.";
+    public static final String OUTPUT_ERROR_MESSAGE =
+            "Did not change output method due to incorrect format.";
     public static final String ASCII_ALGORITHM_ERROR_MESSAGE = "Did not execute. Charset is too small.";
-    public static final String ROUND_ERROR_MESSAGE = "Did not change rounding method due to incorrect format.";
-    public String kindOfRound = ABSOLUTE_ROUND;
-
+    public static final String ROUND_ERROR_MESSAGE =
+            "Did not change rounding method due to incorrect format.";
+    public static final int DEFAULT_RESOLUTION = 2;
 
     private AsciiArtAlgorithm asciiAlgorithm;
     private AsciiOutput outPut;
     private int minRes;
     private int maxRes;
-    public static final int DEFAULT_RESOLUTION =2;
 
-    public String getKindOfRound() {
-        return kindOfRound;
-    }
     public Shell() {
         this.outPut = new ConsoleAsciiOutput();
     }
 
-    public void run(String imageName){
-        String userInput;
+    public void run(String imageName) {
         try {
             this.asciiAlgorithm = new AsciiArtAlgorithm(imageName, DEFAULT_RESOLUTION, DEAFAULT_ASCII_CHARS);
-            this.minRes = Math.max(1,this.asciiAlgorithm.getImage().getWidth() /this.asciiAlgorithm.getImage().getHeight());
+            this.minRes = Math.max(1, this.asciiAlgorithm.getImage().getWidth() /
+                    this.asciiAlgorithm.getImage().getHeight());
             this.maxRes = this.asciiAlgorithm.getImage().getWidth();
-        }
-        catch(IOException e){
+        } catch(IOException e){
             return;
         }
-        int imageWidth = this.asciiAlgorithm.getImage().getWidth();
-        System.out.println(imageWidth);
-        int imageHeight = this.asciiAlgorithm.getImage().getHeight();
-        System.out.println(imageHeight);
+        String userInput;
         do {
             System.out.print(PROMPT_MESSAGE);
             userInput = KeyboardInput.readLine();
-            if (userInput.equals(CHARS_MESSAGE.trim()) || userInput.startsWith(CHARS_MESSAGE)) {
-                printAsciiList();
+            try {
+                processCommand(userInput);
+            } catch (AddIOException | RemoveIOException | ResIOException | RoundIOException |
+                    OutputIOException | AsciiAlgorithmIOException | CommandIOException e) {
+                System.out.println(e.getMessage());
             }
-            else if (userInput.equals(ADD_MESSAGE.trim()) || userInput.startsWith(ADD_MESSAGE)
-                    || userInput.equals(REMOVE_MESSAGE.trim()) ||userInput.startsWith(REMOVE_MESSAGE)) {
-                try {
-                    handleAddAndRemoveRequest(userInput);
-                }
-                catch (AddIOException | RemoveIOException e){
-                    System.out.println(e.getMessage());
-                }
-            }
-            else if (userInput.startsWith(RESOLUTION_MESSAGE)){
-                try {
-                    upAndDownResolution(userInput);
-
-                }
-                catch (ResIOException e){
-                    System.out.println(e.getMessage());
-                }
-            }
-            else if(userInput.startsWith(ROUND_MESSAGE)){
-                try{
-                    changeRound(userInput);
-                }
-                catch (RoundIOException e){
-                    System.out.println(e.getMessage());
-                }
-            }
-            else if (userInput.equals(OUTPUT_MESSAGE.trim()) || userInput.startsWith(OUTPUT_MESSAGE)) {
-                try {
-                    handleOutput(userInput);
-                }
-                catch (OutputIOException e){
-                    System.out.println(e.getMessage());
-                }
-            } else if (userInput.equals(RUN_ASCII_ALGORITHM.trim()) ||
-                    userInput.startsWith(RUN_ASCII_ALGORITHM)) {
-                try {
-                    handleAsciiAlgorithm();
-                }
-                catch (AsciiAlgorithmIOException e){
-                    System.out.println(e.getMessage());
-                }
-
-            } else if (userInput.equals(EXIT_MESSAGE.trim()) || userInput.startsWith(EXIT_MESSAGE)) {
-                break;
-            }
-            else {
-                System.out.println(COMMAND_ERROR_MESSAGE);
-            }
-        } while (!userInput.equals(EXIT_MESSAGE));
+        } while (!userInput.equals(EXIT_MESSAGE.trim()) && !userInput.startsWith(EXIT_MESSAGE));
     }
 
-
+    private void processCommand(String userInput) throws AddIOException, RemoveIOException,
+            ResIOException, RoundIOException, OutputIOException, AsciiAlgorithmIOException,
+            CommandIOException{
+        if (userInput.equals(CHARS_MESSAGE.trim()) || userInput.startsWith(CHARS_MESSAGE)) {
+            printAsciiList();
+        } else if (userInput.equals(ADD_MESSAGE.trim()) || userInput.startsWith(ADD_MESSAGE) ||
+                userInput.equals(REMOVE_MESSAGE.trim()) || userInput.startsWith(REMOVE_MESSAGE)) {
+            handleAddAndRemoveRequest(userInput);
+        } else if (userInput.startsWith(RESOLUTION_MESSAGE)) {
+            upAndDownResolution(userInput);
+        } else if (userInput.startsWith(ROUND_MESSAGE)) {
+            changeRound(userInput);
+        } else if (userInput.equals(OUTPUT_MESSAGE.trim()) || userInput.startsWith(OUTPUT_MESSAGE)) {
+            handleOutput(userInput);
+        } else if (userInput.equals(RUN_ASCII_ALGORITHM.trim()) || userInput.startsWith(RUN_ASCII_ALGORITHM)) {
+            handleAsciiAlgorithm();
+        } else if (!userInput.equals(EXIT_MESSAGE.trim()) && !userInput.startsWith(EXIT_MESSAGE)) {
+            throw new CommandIOException(COMMAND_ERROR_MESSAGE);
+        }
+    }
 
     private void handleAsciiAlgorithm() throws AsciiAlgorithmIOException {
         if (this.asciiAlgorithm.charMatcher.getAsciiList().size() < 2) {
@@ -155,8 +122,6 @@ public class Shell {
             default :
                 throw new OutputIOException(OUTPUT_ERROR_MESSAGE);
         }
-
-
     }
 
     private void handleAddAndRemoveRequest(String userInput) throws AddIOException, RemoveIOException {
@@ -168,17 +133,13 @@ public class Shell {
         String operation = parts[1];
         if (operation.length() == 1) {
             addOrRemoveSingleChar(operation, command);
-        }
-        else if (operation.equals(ALL_MESSAGE)) {
+        } else if (operation.equals(ALL_MESSAGE)) {
             addOrRemoveAllAsciiCharacters(command);
-        }
-        else if (operation.equals(SPACE_MESSAGE)){
+        } else if (operation.equals(SPACE_MESSAGE)){
             addOrRemoveWithParameter(command, SPACE.charAt(0));
-        }
-        else if (operation.contains(HYPHEN)){
+        } else if (operation.contains(HYPHEN)){
             addOrRemoveRangeOfCharacters(operation, command);
-        }
-        else {
+        } else {
             throwAddOrRemoveException(command);
         }
     }
@@ -186,8 +147,7 @@ public class Shell {
     private void addOrRemoveWithParameter(String command, char charToAddOrRemove) {
         if (command.equals(ADD_MESSAGE.trim())){
             this.asciiAlgorithm.charMatcher.addChar(charToAddOrRemove);
-        }
-        else {
+        } else {
             this.asciiAlgorithm.charMatcher.removeChar(charToAddOrRemove);
         }
     }
@@ -195,8 +155,7 @@ public class Shell {
     private void throwAddOrRemoveException(String command) throws AddIOException, RemoveIOException {
         if(command.equals(ADD_MESSAGE.trim())){
             throw new AddIOException(ADD_ERROR_MESSAGE);
-        }
-        else {
+        } else {
             throw new RemoveIOException(REMOVE_ERROR_MESSAGE);
         }
     }
@@ -219,8 +178,7 @@ public class Shell {
         char charToAdd = operation.charAt(0);
         if (charToAdd >= 32 && charToAdd <= 126) {
             addOrRemoveWithParameter(command, charToAdd);
-        }
-        else {
+        } else {
             throwAddOrRemoveException(command);
         }
     }
@@ -241,37 +199,41 @@ public class Shell {
     private void upAndDownResolution(String userInput) throws ResIOException {
         String[] parts = userInput.split(SPACE);
         if (parts.length == 1){
-            throwResException();
+            throw new ResIOException(RESOLUTION_ERROR_MESSAGE);
         }
         if (parts[1].equals(UP_MESSAGE)){
             int tempRes =  this.asciiAlgorithm.imageProcessor.getResolution() * 2;
             if(tempRes > maxRes){
-                throwResRangeException();
+                throw new ResIOException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
             }
             this.asciiAlgorithm.imageProcessor.setResolution(tempRes);
-            String message = String.format(RESOLUTION_SET, this.asciiAlgorithm.imageProcessor.getResolution());
+            String message = String.format(RESOLUTION_SET,
+                    this.asciiAlgorithm.imageProcessor.getResolution());
             System.out.println(message);
-        }
-        else if (parts[1].equals(DOWN_MESSAGE)){
+        } else if (parts[1].equals(DOWN_MESSAGE)) {
             int tempRes =  this.asciiAlgorithm.imageProcessor.getResolution()/ 2;
             if(tempRes < minRes){
-                throwResRangeException();
+                throw new ResIOException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
             }
             this.asciiAlgorithm.imageProcessor.setResolution(tempRes);
-            String message = String.format(RESOLUTION_SET,this.asciiAlgorithm.imageProcessor.getResolution());
-            System.out.println(message);        }
-        else {
-            throwResException();
-        }
-    }
-
-    private void throwResRangeException() throws ResIOException{
-        throw new ResIOException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
-    }
-
-    private void throwResException() throws ResIOException {
+            String message = String.format(RESOLUTION_SET,
+                    this.asciiAlgorithm.imageProcessor.getResolution());
+            System.out.println(message);
+        } else {
             throw new ResIOException(RESOLUTION_ERROR_MESSAGE);
         }
+    }
+
+    // check if you can use it in the method above.
+    // sugested by the chat
+    private void changeResolution(int factor) throws ResIOException {
+        int tempRes = asciiAlgorithm.imageProcessor.getResolution() * factor;
+        if (tempRes < minRes || tempRes > maxRes) {
+            throw new ResIOException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
+        }
+        asciiAlgorithm.imageProcessor.setResolution(tempRes);
+        System.out.printf(RESOLUTION_SET, tempRes);
+    }
 
     private void changeRound(String userInput) throws RoundIOException {
         String[] parts = userInput.split(SPACE);
@@ -297,3 +259,7 @@ public class Shell {
     }
 
 }
+
+// TODO:
+//  1) Did we make the exceptions right?
+//  2)
