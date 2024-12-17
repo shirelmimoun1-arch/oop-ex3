@@ -10,7 +10,7 @@ public class SubImgCharMatcher {
     public double maxBrightness;
     public double minBrightness;
     public TreeMap<Double, Character> brightnessAsciiMapStep2;
-    public String kindOfRound = Shell.ABS_MESSAGE;
+    public String kindOfRound = Shell.ABSOLUTE_ROUND;
 
 
     public SubImgCharMatcher(char[] charset) {
