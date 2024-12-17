@@ -4,6 +4,8 @@ import ascii_output.AsciiOutput;
 import ascii_output.ConsoleAsciiOutput;
 import ascii_output.HtmlAsciiOutput;
 
+import image.Image;
+
 import java.io.IOException;
 
 public class Shell {
@@ -18,6 +20,9 @@ public class Shell {
     public static final String ADD_MESSAGE = "add ";
     public static final String REMOVE_MESSAGE = "remove ";
     public static final String ALL_MESSAGE = "all";
+    public static final String RES_MESSAGE = "res ";
+    public static final String UP_MESSAGE = "up";
+    public static final String DOWN_MESSAGE = "down";
     public static final String SPACE_MESSAGE = "space";
     public static final String SPACE = " ";
     public static final String HYPHEN = "-";
@@ -27,10 +32,15 @@ public class Shell {
     public static final String HTML_FONT = "Courier New";
     public static final String CONSOLE_OPTION = "console";
     public static final String RUN_ASCII_ALGORITHM = "asciiArt ";
+    public static final String COMMAND_ERROR_MESSAGE = "Did not execute due to incorrect command.";
     public static final String ADD_ERROR_MESSAGE = "Did not add due to incorrect format.";
     public static final String REMOVE_ERROR_MESSAGE = "Did not remove due to incorrect format.";
+    //RES MESSAGE:
+    public static final String RES_OUT_OF_RANGE_MESSAGE = "Did not change resolution due to " +
+            "exceeding boundaries.";
+    public static final String RES_SET = "Resolution set to %s.";
+    public static final String RES_ERROR_MESSAGE= "Did not change resolution due to incorrect format.";
     public static final String OUTPUT_ERROR_MESSAGE = "Did not change output method due to incorrect format.";
-    public static final String COMMAND_ERROR_MESSAGE = "Did not execute due to incorrect format.";
     public static final String ASCII_ALGORITHM_ERROR_MESSAGE = "Did not execute. Charset is too small.";
 
     private AsciiArtAlgorithm asciiAlgorithm;
@@ -59,10 +69,16 @@ public class Shell {
                 try {
                     handleAddAndRemoveRequest(userInput);
                 }
-                catch (AddIOException e){
+                catch (AddIOException | RemoveIOException e){
                     System.out.println(e.getMessage());
                 }
-                catch (RemoveIOException e){
+            }
+            else if (userInput.startsWith(RES_MESSAGE)){
+                try {
+                    upAndDownResolution(userInput);
+
+                }
+                catch (ResIOException e){
                     System.out.println(e.getMessage());
                 }
             }
@@ -73,7 +89,7 @@ public class Shell {
                 catch (OutputIOException e){
                     System.out.println(e.getMessage());
                 }
-            } else if (userInput.equals(RUN_ASCII_ALGORITHM.trim()) || 
+            } else if (userInput.equals(RUN_ASCII_ALGORITHM.trim()) ||
                     userInput.startsWith(RUN_ASCII_ALGORITHM)) {
                 try {
                     handleAsciiAlgorithm();
@@ -197,6 +213,41 @@ public class Shell {
         }
         System.out.println();
     }
+
+    private void upAndDownResolution(String userInput) throws ResIOException {
+        String[] parts = userInput.split(SPACE);
+        if (parts.length == 1){
+            throwResException();
+        }
+        if (parts[1].equals(UP_MESSAGE)){
+            int tempRes =  this.asciiAlgorithm.resolution * 2;
+            if(tempRes > Image.maxRes){
+                throwResRangeException();
+            }
+            this.asciiAlgorithm.resolution *= 2;
+            String message = String.format(RES_SET, this.asciiAlgorithm.resolution);
+            System.out.println(message);
+        }
+        else if (parts[1].equals(DOWN_MESSAGE)){
+            int tempRes =  this.asciiAlgorithm.resolution / 2;
+            if(tempRes < Image.minRes){
+                throwResRangeException();
+            }
+            this.asciiAlgorithm.resolution /= 2;
+            String message = String.format(RES_SET, this.asciiAlgorithm.resolution);
+            System.out.println(message);        }
+        else {
+            throwResException();
+        }
+    }
+
+    private void throwResRangeException() throws ResIOException{
+        throw new ResIOException(RES_OUT_OF_RANGE_MESSAGE);
+    }
+
+    private void throwResException() throws ResIOException {
+            throw new ResIOException(RES_ERROR_MESSAGE);
+        }
 
     public static void main(String[] args) {
         Shell shell = new Shell();

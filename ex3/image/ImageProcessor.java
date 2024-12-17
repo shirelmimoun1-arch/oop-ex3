@@ -8,7 +8,7 @@ import java.util.ArrayList;
  */
 public class ImageProcessor {
     private Image image;
-    private int resolution;
+    private int resolution ;
 
     /**
      * Constructor for ImageProcessor

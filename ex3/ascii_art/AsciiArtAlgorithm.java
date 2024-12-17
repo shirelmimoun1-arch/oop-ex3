@@ -10,9 +10,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 public class AsciiArtAlgorithm {
+    public static final String IMAGE_PATH = "cat.jpeg";
+    public static final String BOARD_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/board.jpeg";
+    public static final String CAT_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/cat.jpeg";
+    public static final String MOANA_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/Moana.jpeg";
+    public static final int DEFAULT_RESOLUTION = 2;
 
     private Image image;
-    private final int resolution;
+    public int resolution;
     private ArrayList<ArrayList<Integer>> subImageBrightness;
     public SubImgCharMatcher charMatcher;
     private ImageProcessor imageProcessor;
@@ -50,17 +55,24 @@ public class AsciiArtAlgorithm {
         }
         return asciiChars;
     }
+    public static char[] getNumberAsciiChars(int number) {
+        char[] asciiChars = new char[number];
+        for (int i = 0; i <number; i++) {
+            asciiChars[i] = (char)('0'+i);
+        }
+        return asciiChars;
+    }
 
-    public static void main(String[] args) {
-//        char[] asciiChars = {'0','1','2','3','4','5'};
-        char[] asciiChars = getPrintableAsciiChars(); // Use all printable ASCII characters
-
-//        AsciiArtAlgorithm a = new AsciiArtAlgorithm(Shell.CAT_PATH, 256, asciiChars);
-//        char[][] res = a.run();
+    public static void main(String[] args) throws IOException {
+        //char[] asciiChars = {'m','o','a','n','1','a','2','3','4'};
+        //char[] asciiChars = getPrintableAsciiChars(); // Use all printable ASCII characters
+        char[] asciiChars = getNumberAsciiChars(20);
+        AsciiArtAlgorithm a = new AsciiArtAlgorithm(MOANA_PATH, DEFAULT_RESOLUTION, asciiChars);
+        char[][] res = a.run();
 //        ConsoleAsciiOutput consoleAsciiOutput = new ConsoleAsciiOutput();
 //        consoleAsciiOutput.out(res);
         HtmlAsciiOutput htmlAsciiOutput = new HtmlAsciiOutput("cat1.html", "Courier New");
-//        htmlAsciiOutput.out(res);
+        htmlAsciiOutput.out(res);
 
     }
 }
