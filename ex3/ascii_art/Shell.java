@@ -1,5 +1,9 @@
 package ascii_art;
 
+import ascii_output.AsciiOutput;
+import ascii_output.ConsoleAsciiOutput;
+import ascii_output.HtmlAsciiOutput;
+
 import java.io.IOException;
 
 public class Shell {
@@ -17,13 +21,24 @@ public class Shell {
     public static final String SPACE_MESSAGE = "space";
     public static final String SPACE = " ";
     public static final String HYPHEN = "-";
+    public static final String OUTPUT_MESSAGE = "output ";
+    public static final String HTML_OPTION = "html";
+    public static final String HTML_FILE_NAME = "out.html";
+    public static final String HTML_FONT = "Courier New";
+    public static final String CONSOLE_OPTION = "console";
+    public static final String RUN_ASCII_ALGORITHM = "asciiArt ";
     public static final String ADD_ERROR_MESSAGE = "Did not add due to incorrect format.";
     public static final String REMOVE_ERROR_MESSAGE = "Did not remove due to incorrect format.";
+    public static final String OUTPUT_ERROR_MESSAGE = "Did not change output method due to incorrect format.";
     public static final String COMMAND_ERROR_MESSAGE = "Did not execute due to incorrect format.";
+    public static final String ASCII_ALGORITHM_ERROR_MESSAGE = "Did not execute. Charset is too small.";
 
     private AsciiArtAlgorithm asciiAlgorithm;
+    private AsciiOutput outPut;
 
-    public Shell() {}
+    public Shell() {
+        this.outPut = new ConsoleAsciiOutput();
+    }
 
     public void run(String imageName){
         String userInput;
@@ -51,13 +66,57 @@ public class Shell {
                     System.out.println(e.getMessage());
                 }
             }
-            else if (userInput.equals(EXIT_MESSAGE.trim()) || userInput.startsWith(EXIT_MESSAGE)) {
+            else if (userInput.equals(OUTPUT_MESSAGE.trim()) || userInput.startsWith(OUTPUT_MESSAGE)) {
+                try {
+                    handleOutput(userInput);
+                }
+                catch (OutputIOException e){
+                    System.out.println(e.getMessage());
+                }
+            } else if (userInput.equals(RUN_ASCII_ALGORITHM.trim()) || 
+                    userInput.startsWith(RUN_ASCII_ALGORITHM)) {
+                try {
+                    handleAsciiAlgorithm();
+                }
+                catch (AsciiAlgorithmIOException e){
+                    System.out.println(e.getMessage());
+                }
+
+            } else if (userInput.equals(EXIT_MESSAGE.trim()) || userInput.startsWith(EXIT_MESSAGE)) {
                 break;
             }
             else {
                 System.out.println(COMMAND_ERROR_MESSAGE);
             }
         } while (!userInput.equals(EXIT_MESSAGE));
+    }
+
+    private void handleAsciiAlgorithm() throws AsciiAlgorithmIOException {
+        if (this.asciiAlgorithm.charMatcher.getAsciiList().size() < 2) {
+            throw new AsciiAlgorithmIOException(ASCII_ALGORITHM_ERROR_MESSAGE);
+        }
+        char[][] asciiImage = this.asciiAlgorithm.run();
+        outPut.out(asciiImage);
+    }
+
+    private void handleOutput(String userInput) throws OutputIOException {
+        String[] parts = userInput.split(SPACE);
+        if (parts.length == 1){
+            throw new OutputIOException(OUTPUT_ERROR_MESSAGE);
+        }
+        String operation = parts[1];
+        switch (operation) {
+            case HTML_OPTION :
+                this.outPut = new HtmlAsciiOutput(HTML_FILE_NAME, HTML_FONT);
+                break;
+            case CONSOLE_OPTION :
+                this.outPut = new ConsoleAsciiOutput();
+                break;
+            default :
+                throw new OutputIOException(OUTPUT_ERROR_MESSAGE);
+        }
+
+
     }
 
     private void handleAddAndRemoveRequest(String userInput) throws AddIOException, RemoveIOException {
