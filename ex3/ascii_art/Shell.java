@@ -9,16 +9,17 @@ public class Shell {
     //    public static final String MOANA_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/Moana.jpeg";
     public static final char[] DEAFAULT_ASCII_CHARS = {'0', '1', '2', '3', '4', '5', '6', '7', '9', '8'};
     public static final String PROMPT_MESSAGE = ">>> ";
-    public static final String EXIT_MESSAGE = "exit";
-    public static final String CHARS_MESSAGE = "chars";
-    public static final String ADD_MESSAGE = "add";
-    public static final String REMOVE_MESSAGE = "remove";
+    public static final String EXIT_MESSAGE = "exit ";
+    public static final String CHARS_MESSAGE = "chars ";
+    public static final String ADD_MESSAGE = "add ";
+    public static final String REMOVE_MESSAGE = "remove ";
     public static final String ALL_MESSAGE = "all";
     public static final String SPACE_MESSAGE = "space";
     public static final String SPACE = " ";
     public static final String HYPHEN = "-";
     public static final String ADD_ERROR_MESSAGE = "Did not add due to incorrect format.";
     public static final String REMOVE_ERROR_MESSAGE = "Did not remove due to incorrect format.";
+    public static final String COMMAND_ERROR_MESSAGE = "Did not execute due to incorrect format.";
 
     private AsciiArtAlgorithm asciiAlgorithm;
 
@@ -48,6 +49,9 @@ public class Shell {
                 catch (RemoveIOException e){
                     System.out.println(e.getMessage());
                 }
+            }
+            else {
+                System.out.println(COMMAND_ERROR_MESSAGE);
             }
         } while (!userInput.equals(EXIT_MESSAGE));
     }
@@ -83,7 +87,7 @@ public class Shell {
     }
 
     private void throwAddOrRemoveException(String command) throws AddIOException, RemoveIOException {
-        if(command.equals(ADD_MESSAGE)){
+        if(command.equals(ADD_MESSAGE.trim())){
             throw new AddIOException(ADD_ERROR_MESSAGE);
         }
         else {

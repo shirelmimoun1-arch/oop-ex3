@@ -115,7 +115,7 @@ public class SubImgCharMatcher {
      * @param c An ascii character to add to the collection.
      */
     public void addChar(char c){
-        if(brightnessAsciiMapStep1.containsValue(c)){
+        if(brightnessAsciiMapStep1.containsValue(c) || asciiArray.contains(c)){
             return;
         }
         double charBrightness = createAsciiCharBrightnessValue(c);
@@ -139,15 +139,12 @@ public class SubImgCharMatcher {
      * @param c An ascii character to remove from the collection.
      */
     public void removeChar(char c){
-        if (!brightnessAsciiMapStep1.containsValue(c)){
-            return;
-        }
+        this.asciiArray.remove(Character.valueOf(c));
         double charBrightness = createAsciiCharBrightnessValue(c);
         if (charBrightness == maxBrightness || c == minBrightness){
             brightnessAsciiMapStep2.clear();
         }
         brightnessAsciiMapStep1.remove(charBrightness);
-        this.asciiArray.remove(Character.valueOf(c));
     }
 
 }
