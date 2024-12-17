@@ -20,17 +20,9 @@ public class AsciiArtAlgorithm {
     private ArrayList<ArrayList<Integer>> subImageBrightness;
 
     public AsciiArtAlgorithm(String imagePath, int resolution, char[] asciiChars) throws IOException {
-        try {
-            this.image = new Image(imagePath);
-        } catch (IOException e) {
-            throw e;
-        }
+        this.image = new Image(imagePath);
         this.charMatcher = new SubImgCharMatcher(asciiChars);
-        this.imageProcessor = new ImageProcessor(this.image, resolution);
-    }
-
-    public  Image getImage() {
-        return this.image;
+        this.imageProcessor = new ImageProcessor(image, resolution);
     }
 
     public char[][] run() {

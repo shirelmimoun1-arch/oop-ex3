@@ -58,9 +58,9 @@ public class Shell {
     public void run(String imageName) {
         try {
             this.asciiAlgorithm = new AsciiArtAlgorithm(imageName, DEFAULT_RESOLUTION, DEAFAULT_ASCII_CHARS);
-            this.minRes = Math.max(1, this.asciiAlgorithm.getImage().getWidth() /
-                    this.asciiAlgorithm.getImage().getHeight());
-            this.maxRes = this.asciiAlgorithm.getImage().getWidth();
+            this.minRes = Math.max(1, this.asciiAlgorithm.image.getWidth() /
+                    this.asciiAlgorithm.image.getHeight());
+            this.maxRes = this.asciiAlgorithm.image.getWidth();
         } catch(IOException e){
             return;
         }
@@ -264,3 +264,5 @@ public class Shell {
 //  1) Did we make the exceptions right?
 //  2) If we make getter and setter to resolution in ImageProcess dont we need to make it public?
 //  3) See if we can you the helper func in line 229 to the func in 199. (from chet)
+//  4) Is it better to use getters and setters or the field itself? resolution we made as a private field
+//     and made getter and setters but for all the rest we didnt.
