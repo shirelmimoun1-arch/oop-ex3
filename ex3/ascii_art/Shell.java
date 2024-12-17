@@ -36,10 +36,11 @@ public class Shell {
         do {
             System.out.print(PROMPT_MESSAGE);
             userInput = KeyboardInput.readLine();
-            if (userInput.startsWith(CHARS_MESSAGE)) {
+            if (userInput.equals(CHARS_MESSAGE.trim()) || userInput.startsWith(CHARS_MESSAGE)) {
                 printAsciiList();
             }
-            else if (userInput.startsWith(ADD_MESSAGE) || userInput.startsWith(REMOVE_MESSAGE)) {
+            else if (userInput.equals(ADD_MESSAGE.trim()) || userInput.startsWith(ADD_MESSAGE)
+                    || userInput.equals(REMOVE_MESSAGE.trim()) ||userInput.startsWith(REMOVE_MESSAGE)) {
                 try {
                     handleAddAndRemoveRequest(userInput);
                 }
@@ -50,6 +51,9 @@ public class Shell {
                     System.out.println(e.getMessage());
                 }
             }
+            else if (userInput.equals(EXIT_MESSAGE.trim()) || userInput.startsWith(EXIT_MESSAGE)) {
+                break;
+            }
             else {
                 System.out.println(COMMAND_ERROR_MESSAGE);
             }
@@ -59,6 +63,9 @@ public class Shell {
     private void handleAddAndRemoveRequest(String userInput) throws AddIOException, RemoveIOException {
         String[] parts = userInput.split(SPACE);
         String command = parts[0];
+        if (parts.length == 1){
+            throwAddOrRemoveException(command);
+        }
         String operation = parts[1];
         if (operation.length() == 1) {
             addOrRemoveSingleChar(operation, command);
@@ -78,7 +85,7 @@ public class Shell {
     }
 
     private void addOrRemoveWithParameter(String command, char charToAddOrRemove) {
-        if (command.equals(ADD_MESSAGE)){
+        if (command.equals(ADD_MESSAGE.trim())){
             this.asciiAlgorithm.charMatcher.addChar(charToAddOrRemove);
         }
         else {
@@ -95,7 +102,8 @@ public class Shell {
         }
     }
 
-    private void addOrRemoveRangeOfCharacters(String command, String userInput) throws AddIOException, RemoveIOException {
+    private void addOrRemoveRangeOfCharacters(String command, String userInput)
+            throws AddIOException, RemoveIOException {
         String[] parts = command.split(HYPHEN);
         if (parts.length != 2 || parts[0].length() != 1 || parts[1].length() != 1) {
             throwAddOrRemoveException(command);

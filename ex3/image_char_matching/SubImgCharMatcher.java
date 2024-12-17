@@ -3,18 +3,17 @@ package image_char_matching;
 import java.util.*;
 
 public class SubImgCharMatcher {
-    public ArrayList<Character> asciiArray;
+    public TreeSet<Character> asciiArray;
     public HashMap<Double, Character> brightnessAsciiMapStep1;
     public double maxBrightness;
     public double minBrightness;
     public TreeMap<Double, Character> brightnessAsciiMapStep2;
 
     public SubImgCharMatcher(char[] charset){
-        this.asciiArray = new ArrayList<>();
+        this.asciiArray = new TreeSet<>();
         for (char c : charset) {
             this.asciiArray.add(c);
         }
-        Collections.sort(this.asciiArray);
         this.brightnessAsciiMapStep1 = new HashMap<>();
         this.brightnessAsciiMapStep2 = new TreeMap<>();
         this.maxBrightness = 0;
@@ -23,14 +22,14 @@ public class SubImgCharMatcher {
         createAsciiBrightnessMapStep2(brightnessAsciiMapStep1);
     }
 
-    public ArrayList<Character> getAsciiList(){
+    public TreeSet<Character> getAsciiList(){
         return this.asciiArray;
     }
 
     /**
      * Creates a HashMap of brightness values as keys and ascii characters as values from the sorted array,
      * so that the ascii character with the lower value will be added first.
-     * @param asciiCharSet
+     * @param asciiCharSet The set of ASCII characters to add to the map.
      */
     private void createAsciiBrightnessMapStep1(char[] asciiCharSet){
         for (Character asciiChar : asciiCharSet){
@@ -49,7 +48,7 @@ public class SubImgCharMatcher {
 
     /**
      * Creates the TreeMap of the normalized brightness as key, and the ascii character as value.
-     * @param brightnessAsciiMapStep1
+     * @param brightnessAsciiMapStep1 The map of brightness value and ascii characters.
      */
     private void createAsciiBrightnessMapStep2(HashMap<Double, Character> brightnessAsciiMapStep1) {
         for (HashMap.Entry<Double, Character> entry : brightnessAsciiMapStep1.entrySet()){
@@ -139,7 +138,7 @@ public class SubImgCharMatcher {
      * @param c An ascii character to remove from the collection.
      */
     public void removeChar(char c){
-        this.asciiArray.remove(Character.valueOf(c));
+        this.asciiArray.remove(c);
         double charBrightness = createAsciiCharBrightnessValue(c);
         if (charBrightness == maxBrightness || c == minBrightness){
             brightnessAsciiMapStep2.clear();
