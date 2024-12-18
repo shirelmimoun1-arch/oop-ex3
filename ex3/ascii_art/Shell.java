@@ -6,55 +6,158 @@ import ascii_output.HtmlAsciiOutput;
 
 import java.io.IOException;
 
+/**
+ * This class represents a shell for interacting with the ASCII art generator.
+ */
 public class Shell {
-    //    public static final String IMAGE_PATH = "cat.jpeg";
-//    public static final String BOARD_PATH = "/Users/shirelmimoun/IdeaProjects/ex3git/board.jpeg";
-//    public static final String CAT_PATH = "/Users/shirelmimoun/IdeaProjects/ex3git/cat.jpeg";
+    /**
+     * The ASCII chars array from 0 to 9.
+     * Used as the default character set for the ASCII art generator.
+     *
+     */
     public static final char[] DEAFAULT_ASCII_CHARS = {'0', '1', '2', '3', '4', '5', '6', '7', '9', '8'};
+    /**
+     * The prompt message displayed to the user in the console.
+     */
     public static final String PROMPT_MESSAGE = ">>> ";
+    /**
+     * The message to exit the program.
+     */
     public static final String EXIT_MESSAGE = "exit ";
+    /**
+     * The command to show the list of ASCII characters.
+     */
     public static final String CHARS_MESSAGE = "chars ";
+    /**
+     * The command to add a character to the ASCII set.
+     */
     public static final String ADD_MESSAGE = "add ";
+    /**
+     * The command to remove a character from the ASCII set.
+     */
     public static final String REMOVE_MESSAGE = "remove ";
+    /**
+     * The command to add or remove all printable ASCII characters.
+     */
     public static final String ALL_MESSAGE = "all";
+    /**
+     * The command to change the resolution of the ASCII art.
+     */
     public static final String RESOLUTION_MESSAGE = "res ";
+    /**
+     * The default resolution for the ASCII art generation.
+     */
+    public static final int DEFAULT_RESOLUTION = 2;
+    /**
+     * The command to increase the resolution setting up rounding.
+     */
     public static final String UP_MESSAGE = "up";
+    /**
+     * The command to decrease the resolution or setting down rounding .
+     */
     public static final String DOWN_MESSAGE = "down";
+    /**
+     * The command for setting absolute rounding.
+     */
     public static final String ABSOLUTE_ROUND = "abs";
+    /**
+     * The command to change the rounding method.
+     */
     public static final String ROUND_MESSAGE = "round";
+    /**
+     * The command to add or remove the space character.
+     */
     public static final String SPACE_MESSAGE = "space";
+    /**
+     * Represents the space character.
+     */
     public static final String SPACE = " ";
+    /**
+     * Represents the hyphen sign used for specifying character ranges.
+     */
     public static final String HYPHEN = "-";
+    /**
+     * The command to choose the output method for displaying the ASCII art.
+     */
     public static final String OUTPUT_MESSAGE = "output ";
+    /**
+     * The option to display the ASCII art in HTML format.
+     */
     public static final String HTML_OPTION = "html";
+    /**
+     * The name of the HTML file to which the ASCII art will be written.
+     */
     public static final String HTML_FILE_NAME = "out.html";
+    /**
+     * The font to be used for HTML output.
+     */
     public static final String HTML_FONT = "Courier New";
+    /**
+     * The option to display the ASCII art in the console.
+     */
     public static final String CONSOLE_OPTION = "console";
+    /**
+     * The command to run the ASCII art generation algorithm.
+     */
     public static final String RUN_ASCII_ALGORITHM = "asciiArt ";
+    /**
+     * The error message for an invalid command.
+     */
     public static final String COMMAND_ERROR_MESSAGE = "Did not execute due to incorrect command.";
+    /**
+     * The error message for an invalid add operation.
+     */
     public static final String ADD_ERROR_MESSAGE = "Did not add due to incorrect format.";
+    /**
+     * The error message for an invalid remove operation.
+     */
     public static final String REMOVE_ERROR_MESSAGE = "Did not remove due to incorrect format.";
+    /**
+     * The error message for a resolution out of range.
+     */
     public static final String RESOLUTION_OUT_OF_RANGE_MESSAGE = "Did not change resolution due to " +
             "exceeding boundaries.";
+    /**
+     * The message indicating that the resolution has been successfully set.
+     */
     public static final String RESOLUTION_SET = "Resolution set to %s.";
+    /**
+     * The error message for an invalid resolution command.
+     */
     public static final String RESOLUTION_ERROR_MESSAGE =
             "Did not change resolution due to incorrect format.";
+    /**
+     * The error message for an invalid output command.
+     */
     public static final String OUTPUT_ERROR_MESSAGE =
             "Did not change output method due to incorrect format.";
+    /**
+     * The error message for running the ASCII algorithm with a small charset.
+     */
     public static final String ASCII_ALGORITHM_ERROR_MESSAGE = "Did not execute. Charset is too small.";
+    /**
+     * The error message for an invalid rounding command.
+     */
     public static final String ROUND_ERROR_MESSAGE =
             "Did not change rounding method due to incorrect format.";
-    public static final int DEFAULT_RESOLUTION = 2;
+
 
     private AsciiArtAlgorithm asciiAlgorithm;
     private AsciiOutput outPut;
     private int minRes;
     private int maxRes;
 
+    /**
+     * Constructs a new Shell instance and initializes the output to the console.
+     */
     public Shell() {
         this.outPut = new ConsoleAsciiOutput();
     }
 
+    /**
+     * Runs the ASCII art shell interface.
+     * @param imageName The name of the image file to be processed.
+     */
     public void run(String imageName) {
         try {
             this.asciiAlgorithm = new AsciiArtAlgorithm(imageName, DEFAULT_RESOLUTION, DEAFAULT_ASCII_CHARS);
@@ -252,7 +355,10 @@ public class Shell {
     private void throwRoundException() throws RoundIOException {
         throw new RoundIOException(ROUND_ERROR_MESSAGE);
     }
-
+    /**
+     * The main method to run the ASCII art shell.
+     * @param args the command-line arguments. The argument is the name of the image file.
+     */
     public static void main(String[] args) {
         Shell shell = new Shell();
         shell.run(args[0]);

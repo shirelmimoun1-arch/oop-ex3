@@ -4,15 +4,39 @@ import ascii_art.Shell;
 
 import java.util.*;
 
+/**
+ * Handles the matching of sub-image brightness values to ASCII characters.
+ */
 public class SubImgCharMatcher {
+    /**
+     * A set of ASCII characters used for matching.
+     */
     public TreeSet<Character> asciiArray;
+    /**
+     * Maps brightness values to ASCII characters (step 1 of normalization).
+     */
     public HashMap<Double, Character> brightnessAsciiMapStep1;
+    /**
+     * Maximum brightness encountered among characters.
+     */
     public double maxBrightness;
+    /**
+     * Minimum brightness encountered among characters.
+     */
     public double minBrightness;
+    /**
+     * Maps normalized brightness values to ASCII characters (step 2 of normalization).
+     */
     public TreeMap<Double, Character> brightnessAsciiMapStep2;
+    /**
+     * Determines the rounding behavior when matching brightness to characters.
+     */
     public String kindOfRound;
 
-
+    /**
+     * Constructs a new `SubImgCharMatcher` with a given set of ASCII characters.
+     * @param charset the array of ASCII characters to use for brightness matching.
+     */
     public SubImgCharMatcher(char[] charset) {
         this.kindOfRound = Shell.ABSOLUTE_ROUND;
         this.asciiArray = new TreeSet<>();
@@ -27,19 +51,23 @@ public class SubImgCharMatcher {
         createAsciiBrightnessMapStep2(brightnessAsciiMapStep1);
     }
 
+    /**
+     * Gets the current list of ASCII characters in the matcher.
+     * @return a `TreeSet` of ASCII characters.
+     */
     public TreeSet<Character> getAsciiList() {
         return this.asciiArray;
     }
+
+    /**
+     * Sets the rounding mode for matching brightness values.
+     * @param kindOfRound the type of rounding to use (`UP`, `DOWN`, or `ABSOLUTE`).
+     */
     public void setRound(String kindOfRound){
         this.kindOfRound = kindOfRound;
     }
 
-    /**
-     * Creates a HashMap of brightness values as keys and ascii characters as values from the sorted array,
-     * so that the ascii character with the lower value will be added first.
-     *
-     * @param asciiCharSet The set of ASCII characters to add to the map.
-     */
+
     private void createAsciiBrightnessMapStep1(char[] asciiCharSet) {
         for (Character asciiChar : asciiCharSet) {
             double charBrightness = createAsciiCharBrightnessValue(asciiChar);
@@ -54,11 +82,7 @@ public class SubImgCharMatcher {
         }
     }
 
-    /**
-     * Creates the TreeMap of the normalized brightness as key, and the ascii character as value.
-     *
-     * @param brightnessAsciiMapStep1 The map of brightness value and ascii characters.
-     */
+
     private void createAsciiBrightnessMapStep2(HashMap<Double, Character> brightnessAsciiMapStep1) {
         for (HashMap.Entry<Double, Character> entry : brightnessAsciiMapStep1.entrySet()) {
             double newBrightness = (entry.getKey() - minBrightness) / (maxBrightness - minBrightness);
@@ -95,7 +119,6 @@ public class SubImgCharMatcher {
     /**
      * Matches the ascii character to the given sub-image by the closest brightness.
      * Creating the normalized brightness-char map if its empty.
-     *
      * @param brightness The brightness of the sub-image.
      * @return The ascii character closest in brightness to the brightness of the sub-image.
      */
@@ -145,7 +168,6 @@ public class SubImgCharMatcher {
      * Adds an ascii character and its value to the two ascii maps.
      * Updates the max and min brightness. If one of them is changed, then resets the normalized brightness
      * TreeMap.
-     *
      * @param c An ascii character to add to the collection.
      */
     public void addChar(char c) {
@@ -170,7 +192,6 @@ public class SubImgCharMatcher {
     /**
      * Removes an ascii character from the two ascii maps. Checks if the min or max brightness values
      * have changes, and change the maps accordingly.
-     *
      * @param c An ascii character to remove from the collection.
      */
     public void removeChar(char c) {

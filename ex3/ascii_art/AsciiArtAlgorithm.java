@@ -7,24 +7,43 @@ import image_char_matching.SubImgCharMatcher;
 import java.io.IOException;
 import java.util.ArrayList;
 
+/**
+ * This class provides an algorithm for converting images into ASCII art.
+ * It processes an image and maps its brightness levels to ASCII characters.
+ */
 public class AsciiArtAlgorithm {
-    public static final String IMAGE_PATH = "cat.jpeg";
-    public static final String BOARD_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/board.jpeg";
-    public static final String CAT_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/cat.jpeg";
-    public static final String MOANA_PATH = "C:/Users/97258/IdeaProjects/ex3/ex3/examples/Moana.jpeg";
-
+    /**
+     * The input image to be processed.
+     */
     public Image image;
+    /**
+     * A matcher that maps sub-image brightness to ASCII characters.
+     */
     public SubImgCharMatcher charMatcher;
+    /**
+     * An image processor that handles image resolution and sub-image operations.
+     */
     public ImageProcessor imageProcessor;
 
     private ArrayList<ArrayList<Integer>> subImageBrightness;
 
+    /**
+     * Constructs an AsciiArtAlgorithm instance with the specified parameters.
+     * @param imagePath   the path to the image file to be processed.
+     * @param resolution  the initial resolution for dividing the image.
+     * @param asciiChars  the array of ASCII characters to use for the conversion.
+     * @throws IOException if the image file cannot be loaded.
+     */
     public AsciiArtAlgorithm(String imagePath, int resolution, char[] asciiChars) throws IOException {
         this.image = new Image(imagePath);
         this.charMatcher = new SubImgCharMatcher(asciiChars);
         this.imageProcessor = new ImageProcessor(image, resolution);
     }
 
+    /**
+     * Runs the ASCII art conversion algorithm on the image.
+     * @return a 2D char array representing the ASCII art.
+     */
     public char[][] run() {
         ArrayList<ArrayList<Image>> subImages = imageProcessor.padderAndDivider();
         int numOfRows = subImages.size();
@@ -39,33 +58,5 @@ public class AsciiArtAlgorithm {
         }
         return asciiImage;
     }
-
-//    private static char[] getPrintableAsciiChars() {
-//        char[] asciiChars = new char[126 - 32 + 1]; // Size: 95 printable characters
-//        for (int i = 32; i <= 126; i++) {
-//            asciiChars[i - 32] = (char) i;
-//        }
-//        return asciiChars;
-//    }
-//    public static char[] getNumberAsciiChars(int number) {
-//        char[] asciiChars = new char[number];
-//        for (int i = 0; i <number; i++) {
-//            asciiChars[i] = (char)('0'+i);
-//        }
-//        return asciiChars;
-//    }
-//
-//    public static void main(String[] args) throws IOException {
-//        //char[] asciiChars = {'m','o','a','n','1','a','2','3','4'};
-//        //char[] asciiChars = getPrintableAsciiChars(); // Use all printable ASCII characters
-//        char[] asciiChars = getNumberAsciiChars(20);
-//        AsciiArtAlgorithm a = new AsciiArtAlgorithm(MOANA_PATH, Shell.r, asciiChars);
-//        char[][] res = a.run();
-////        ConsoleAsciiOutput consoleAsciiOutput = new ConsoleAsciiOutput();
-////        consoleAsciiOutput.out(res);
-//        HtmlAsciiOutput htmlAsciiOutput = new HtmlAsciiOutput("cat1.html", "Courier New");
-//        htmlAsciiOutput.out(res);
-//
-//    }
 }
 

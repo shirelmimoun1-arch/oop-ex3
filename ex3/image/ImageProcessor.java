@@ -7,9 +7,21 @@ import java.util.ArrayList;
  * This class represents an image processor that can pad and divide an image into smaller images.
  */
 public class ImageProcessor {
+    /**
+     * Constants for the red color factors used in the grayscale conversion.
+     */
     public static final double RED_FACTOR = 0.2126;
+    /**
+     * Constants for the green color factors used in the grayscale conversion.
+     */
     public static final double GREEN_FACTOR = 0.7152;
+    /**
+     * Constants for the blue color factors used in the grayscale conversion.
+     */
     public static final double BLUE_FACTOR = 0.0722;
+    /**
+     * Constants for the maximum color value.
+     */
     public static final double MAX_COLOR_VALUE = 255.0;
 
     private final Image image;
@@ -17,7 +29,6 @@ public class ImageProcessor {
 
     /**
      * Constructor for ImageProcessor
-     *
      * @param image      - the image to be processed
      * @param resolution - the resolution of the image
      */
@@ -28,7 +39,6 @@ public class ImageProcessor {
 
     /**
      * This method pads and divides an image into smaller images.
-     *
      * @return ArrayList of images
      */
     public ArrayList<ArrayList<Image>> padderAndDivider() {
@@ -36,10 +46,18 @@ public class ImageProcessor {
         return divideImage(padderImage);
     }
 
+    /**
+     * This method returns the resolution of the image.
+     * @return the resolution of the image
+     */
     public int getResolution(){
         return this.resolution;
     }
 
+    /**
+     * This method sets the resolution of the image.
+     * @param newResolution - the new resolution of the image
+     */
     public void setResolution(int newResolution){
         this.resolution = newResolution;
     }
@@ -112,6 +130,12 @@ public class ImageProcessor {
         }
         return subImagesMatrix;
     }
+
+    /**
+     * This method returns the average brightness of the image.
+     * @param image - the image to be processed
+     * @return the average brightness of sub-image
+     */
 
     public double subImageBrightness(Image image) {
         int width = image.getWidth();
