@@ -33,6 +33,8 @@ public class SubImgCharMatcher {
      */
     public String kindOfRound;
 
+
+
     /**
      * Constructs a new `SubImgCharMatcher` with a given set of ASCII characters.
      * @param charset the array of ASCII characters to use for brightness matching.
