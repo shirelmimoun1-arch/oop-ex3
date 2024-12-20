@@ -56,7 +56,8 @@ public class SubImgCharMatcher {
         }
     }
 
-    private void createAsciiBrightnessMapStep2(TreeMap<Double, ArrayList<Character>> brightnessAsciiMapStep1) {
+    private void createAsciiBrightnessMapStep2(TreeMap<Double,
+            ArrayList<Character>> brightnessAsciiMapStep1) {
         for (Map.Entry<Double, ArrayList<Character>> entry : brightnessAsciiMapStep1.entrySet()) {
             Double minBrightness = brightnessAsciiMapStep1.firstKey();
             Double maxBrightness = brightnessAsciiMapStep1.lastKey();

@@ -149,10 +149,7 @@ public class Shell {
     public static final int FACTOR_TWO = 2;
 
     private final SubImgCharMatcher subImgCharMatcher;
-
     private AsciiOutput outPut;
-//    private int minRes;
-//    private int maxRes;
     private ImageProcessor imageProcessor;
 
     /**
@@ -175,8 +172,6 @@ public class Shell {
             return;
         }
         this.imageProcessor = new ImageProcessor(image, DEFAULT_RESOLUTION);
-//        this.minRes = Math.max(1, image.getWidth() / image.getHeight());
-//        this.maxRes = image.getWidth();
         String userInput;
         do {
             System.out.print(PROMPT_MESSAGE);
@@ -204,7 +199,8 @@ public class Shell {
             changeRound(userInput);
         } else if (userInput.equals(OUTPUT_MESSAGE.trim()) || userInput.startsWith(OUTPUT_MESSAGE)) {
             handleOutput(userInput);
-        } else if (userInput.equals(RUN_ASCII_ALGORITHM.trim()) || userInput.startsWith(RUN_ASCII_ALGORITHM)) {
+        } else if (userInput.equals(RUN_ASCII_ALGORITHM.trim()) ||
+                userInput.startsWith(RUN_ASCII_ALGORITHM)) {
             handleAsciiAlgorithm();
         } else if (!userInput.equals(EXIT_MESSAGE.trim()) && !userInput.startsWith(EXIT_MESSAGE)) {
             throw new CommandIOException(COMMAND_ERROR_MESSAGE);
@@ -218,7 +214,7 @@ public class Shell {
         }
         char[][] asciiImage = asciiAlgorithm.run();
         outPut.out(asciiImage);
-        imageProcessor.setResolutionChangeFlag(false);
+        imageProcessor.setResolutionHasChangedFlag(false);
     }
 
     private void handleOutput(String userInput) throws OutputIOException {
@@ -325,16 +321,13 @@ public class Shell {
         }
     }
 
-    // check if you can use it in the method above.
-    // sugested by the chat
-    // I think it doesn't work because it's only for the increase case
     private void changeResolution(float factor) throws ResIOException {
         float tempRes = this.imageProcessor.getResolution() * factor;
-        if (tempRes < this.imageProcessor.getMinRes() || tempRes > this.imageProcessor.getMaxRes()) {
+        if (tempRes < this.imageProcessor.getMinResolution() || tempRes >
+                this.imageProcessor.getMaxResolution()) {
             throw new ResIOException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
         }
         this.imageProcessor.setResolution((int)tempRes);
-//        imageProcessor.setResolutionChangeFlag(true);
         System.out.printf(RESOLUTION_SET, (int)tempRes);
         System.out.println();
     }
@@ -342,21 +335,16 @@ public class Shell {
     private void changeRound(String userInput) throws RoundIOException {
         String[] parts = userInput.split(SPACE);
         if (parts.length == 1){
-            throwRoundException();
+            throw new RoundIOException(ROUND_ERROR_MESSAGE);
         }
         switch (parts[1]) {
             case DOWN_MESSAGE -> subImgCharMatcher.setRound(DOWN_MESSAGE);
             case UP_MESSAGE -> subImgCharMatcher.setRound(UP_MESSAGE);
             case ABSOLUTE_ROUND -> subImgCharMatcher.setRound(ABSOLUTE_ROUND);
-            default -> throwRoundException();
+            default -> throw new RoundIOException(ROUND_ERROR_MESSAGE);
         }
-        System.out.println(subImgCharMatcher.kindOfRound);
     }
 
-
-    private void throwRoundException() throws RoundIOException {
-        throw new RoundIOException(ROUND_ERROR_MESSAGE);
-    }
     /**
      * The main method to run the ASCII art shell.
      * @param args the command-line arguments. The argument is the name of the image file.
@@ -369,10 +357,10 @@ public class Shell {
 }
 
 // TODO:
-//  1) Did we make the exceptions right?
-//  2) If we make getter and setter to resolution in ImageProcess dont we need to make it public?
-//  3) See if we can you the helper func in line 229 to the func in 199. (from chet)
-//  4) Is it better to use getters and setters or the field itself? resolution we made as a private field
+//  1) Handle the exception classes better: כמובן רק הצעה ובטוחה שיש משהו טוב יותר
+//      1. IncorrectFormatIOException for all incorrect command
+//      2. IncorrectSettingsIOException for chars too small
+//      3. IncorrectResolution IOException for resolution exceeding boundaries.
+//  2) Check in which package to put the exception classes.
+//  3) Is it better to use getters and setters or the field itself? resolution we made as a private field
 //     and made getter and setters but for all the rest we didnt.
-//  5) handle image field of shell.
-//  6) Handle the problem of a k.

@@ -1,10 +1,7 @@
 package ascii_art;
 
-import image.Image;
 import image.ImageProcessor;
 import image_char_matching.SubImgCharMatcher;
-
-import java.util.ArrayList;
 
 /**
  * This class provides an algorithm for converting images into ASCII art.
@@ -20,6 +17,7 @@ public class AsciiArtAlgorithm {
      */
     public ImageProcessor imageProcessor;
 
+
     public AsciiArtAlgorithm(ImageProcessor imageProcessor, SubImgCharMatcher subImgCharMatcher) {
         this.subImgCharMatcher = subImgCharMatcher;
         this.imageProcessor = imageProcessor;
@@ -31,7 +29,8 @@ public class AsciiArtAlgorithm {
      * @return a 2D char array representing the ASCII art.
      */
     public char[][] run() {
-        if(imageProcessor.getSubImageBrightness2DArray() == null || imageProcessor.isResolutionChangeFlag()) {
+        if(imageProcessor.getSubImageBrightness2DArray() == null ||
+                imageProcessor.getResolutionHasChangedFlag()) {
             imageProcessor.createSubImageBrightness2DArray();
         }
         int numOfRows = imageProcessor.getSubImageBrightness2DArray().size();

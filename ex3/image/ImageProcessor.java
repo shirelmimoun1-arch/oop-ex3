@@ -24,13 +24,13 @@ public class ImageProcessor {
      */
     public static final double MAX_COLOR_VALUE = 255.0;
 
-    private ArrayList<ArrayList<Double>> subImageBrightness2DArray;
-    private boolean resolutionChangeFlag;
+    private boolean resolutionHasChangedFlag;
     private int resolution ;
     private final Image originalImage;
-    private final int minRes;
-    private final int maxRes;
+    private final int minResolution;
+    private final int maxResolution;
     private Image paddedImage;
+    private ArrayList<ArrayList<Double>> subImageBrightness2DArray;
     private ArrayList<ArrayList<Image>> subImages2DArray;
 
     /**
@@ -44,8 +44,8 @@ public class ImageProcessor {
         this.subImageBrightness2DArray = null;
         this.subImages2DArray = null;
         createPaddedImage();
-        this.minRes = Math.max(1, paddedImage.getWidth() / paddedImage.getHeight());
-        this.maxRes = paddedImage.getWidth();
+        this.minResolution = Math.max(1, paddedImage.getWidth() / paddedImage.getHeight());
+        this.maxResolution = paddedImage.getWidth();
     }
 
     public ArrayList<ArrayList<Double>> getSubImageBrightness2DArray(){
@@ -61,12 +61,12 @@ public class ImageProcessor {
     }
 
     /**
-     * This method sets the resolution of the image.
+     * This method sets the resolution of the image, And updates the resolution change flag to true.
      * @param newResolution - the new resolution of the image
      */
     public void setResolution(int newResolution){
         this.resolution = newResolution;
-        setResolutionChangeFlag(true);
+        setResolutionHasChangedFlag(true);
     }
 
     private boolean isPowerOfTwo(int n) {
@@ -94,7 +94,7 @@ public class ImageProcessor {
         int[] newSize = closePower2(originalImage.getHeight(), originalImage.getWidth());
         int newHeight = newSize[0];
         int newWidth = newSize[1];
-        //for simetry padder:
+        // For symmetry padding:
         int padTop = (newHeight - originalImage.getHeight()) / 2;
         int padLeft = (newWidth - originalImage.getWidth()) / 2;
         Color[][] newPixelArray = new Color[newHeight][newWidth];
@@ -117,7 +117,7 @@ public class ImageProcessor {
         int subImageWidth = this.paddedImage.getWidth() / this.resolution;
         int subImageHeight = this.paddedImage.getHeight() / this.resolution;
         ArrayList<ArrayList<Image>> subImagesMatrix = new ArrayList<>();
-        // for create subImage:
+        // For create subImage:
         for (int row = 0; row < this.resolution; row++) {
             ArrayList<Image> rowImages = new ArrayList<>();
             for (int col = 0; col < this.resolution; col++) {
@@ -143,8 +143,7 @@ public class ImageProcessor {
      * @param image - the image to be processed
      * @return the average brightness of sub-image
      */
-
-    public double subImageBrightness(Image image) {
+    private double subImageBrightness(Image image) {
         int width = image.getWidth();
         int height = image.getHeight();
         int numPixels = width * height;
@@ -166,12 +165,11 @@ public class ImageProcessor {
     public void createSubImageBrightness2DArray() {
         this.subImages2DArray = divideImage();
         this.subImageBrightness2DArray = new ArrayList<>();
-        int numOfRows = this.subImages2DArray.size();
         int numOfCols = this.subImages2DArray.get(0).size();
-        for (int i = 0; i < numOfRows; i++) {
+        for (ArrayList<Image> images : this.subImages2DArray) {
             ArrayList<Double> brightnessRow = new ArrayList<>();
             for (int j = 0; j < numOfCols; j++) {
-                Image subImage = this.subImages2DArray.get(i).get(j);
+                Image subImage = images.get(j);
                 double subImageBrightness = subImageBrightness(subImage);
                 brightnessRow.add(subImageBrightness);
             }
@@ -179,20 +177,20 @@ public class ImageProcessor {
         }
     }
 
-    public boolean isResolutionChangeFlag() {
-        return resolutionChangeFlag;
+    public boolean getResolutionHasChangedFlag() {
+        return resolutionHasChangedFlag;
     }
 
-    public void setResolutionChangeFlag(boolean resolutionChangeFlag) {
-        this.resolutionChangeFlag = resolutionChangeFlag;
+    public void setResolutionHasChangedFlag(boolean resolutionChangeFlag) {
+        this.resolutionHasChangedFlag = resolutionChangeFlag;
     }
 
-    public int getMinRes() {
-        return minRes;
+    public int getMinResolution() {
+        return minResolution;
     }
 
-    public int getMaxRes() {
-        return maxRes;
+    public int getMaxResolution() {
+        return maxResolution;
     }
 }
 
