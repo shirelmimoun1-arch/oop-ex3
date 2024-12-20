@@ -3,6 +3,9 @@ package ascii_art;
 import ascii_output.AsciiOutput;
 import ascii_output.ConsoleAsciiOutput;
 import ascii_output.HtmlAsciiOutput;
+import image.Image;
+import image.ImageProcessor;
+import image_char_matching.SubImgCharMatcher;
 
 import java.io.IOException;
 
@@ -140,23 +143,24 @@ public class Shell {
      */
     public static final String ROUND_ERROR_MESSAGE =
             "Did not change rounding method due to incorrect format.";
-
     /**
      * The factor by which to increase the resolution.
      */
     public static final int FACTOR_TWO = 2;
 
+    private final SubImgCharMatcher subImgCharMatcher;
 
-    private AsciiArtAlgorithm asciiAlgorithm;
     private AsciiOutput outPut;
-    private int minRes;
-    private int maxRes;
+//    private int minRes;
+//    private int maxRes;
+    private ImageProcessor imageProcessor;
 
     /**
      * Constructs a new Shell instance and initializes the output to the console.
      */
     public Shell() {
         this.outPut = new ConsoleAsciiOutput();
+        this.subImgCharMatcher = new SubImgCharMatcher(DEAFAULT_ASCII_CHARS);
     }
 
     /**
@@ -164,21 +168,21 @@ public class Shell {
      * @param imageName The name of the image file to be processed.
      */
     public void run(String imageName) {
-//        try {
-//            this.asciiAlgorithm = new AsciiArtAlgorithm(imageName, DEFAULT_RESOLUTION, DEAFAULT_ASCII_CHARS);
-//            this.minRes = Math.max(1, this.asciiAlgorithm.image.getWidth() /
-//                    this.asciiAlgorithm.image.getHeight());
-//            this.maxRes = this.asciiAlgorithm.image.getWidth();
-//        } catch(IOException e){
-//            return;
-//        }
-
+        Image image;
+        try {
+            image = new Image(imageName);
+        } catch (IOException e){
+            return;
+        }
+        this.imageProcessor = new ImageProcessor(image, DEFAULT_RESOLUTION);
+//        this.minRes = Math.max(1, image.getWidth() / image.getHeight());
+//        this.maxRes = image.getWidth();
         String userInput;
         do {
             System.out.print(PROMPT_MESSAGE);
             userInput = KeyboardInput.readLine();
             try {
-                processCommand(userInput, imageName);
+                processCommand(userInput);
             } catch (AddIOException | RemoveIOException | ResIOException | RoundIOException |
                     OutputIOException | AsciiAlgorithmIOException | CommandIOException e) {
                 System.out.println(e.getMessage());
@@ -186,7 +190,7 @@ public class Shell {
         } while (!userInput.equals(EXIT_MESSAGE.trim()) && !userInput.startsWith(EXIT_MESSAGE));
     }
 
-    private void processCommand(String userInput, String imageName) throws AddIOException, RemoveIOException,
+    private void processCommand(String userInput) throws AddIOException, RemoveIOException,
             ResIOException, RoundIOException, OutputIOException, AsciiAlgorithmIOException,
             CommandIOException{
         if (userInput.equals(CHARS_MESSAGE.trim()) || userInput.startsWith(CHARS_MESSAGE)) {
@@ -201,27 +205,20 @@ public class Shell {
         } else if (userInput.equals(OUTPUT_MESSAGE.trim()) || userInput.startsWith(OUTPUT_MESSAGE)) {
             handleOutput(userInput);
         } else if (userInput.equals(RUN_ASCII_ALGORITHM.trim()) || userInput.startsWith(RUN_ASCII_ALGORITHM)) {
-            handleAsciiAlgorithm(imageName);
+            handleAsciiAlgorithm();
         } else if (!userInput.equals(EXIT_MESSAGE.trim()) && !userInput.startsWith(EXIT_MESSAGE)) {
             throw new CommandIOException(COMMAND_ERROR_MESSAGE);
         }
     }
 
-    private void handleAsciiAlgorithm(String imageName) throws AsciiAlgorithmIOException {
-        try {
-            this.asciiAlgorithm = new AsciiArtAlgorithm(imageName, DEFAULT_RESOLUTION, DEAFAULT_ASCII_CHARS);
-            this.minRes = Math.max(1, this.asciiAlgorithm.image.getWidth() /
-                    this.asciiAlgorithm.image.getHeight());
-            this.maxRes = this.asciiAlgorithm.image.getWidth();
-        } catch(IOException e){
-            return;
-        }
-        if (this.asciiAlgorithm.charMatcher.getAsciiList().size() < 2) {
+    private void handleAsciiAlgorithm() throws AsciiAlgorithmIOException{
+        AsciiArtAlgorithm asciiAlgorithm = new AsciiArtAlgorithm(this.imageProcessor, this.subImgCharMatcher);
+        if (this.subImgCharMatcher.asciiSet.size() < 2) {
             throw new AsciiAlgorithmIOException(ASCII_ALGORITHM_ERROR_MESSAGE);
         }
-        char[][] asciiImage = this.asciiAlgorithm.run();
+        char[][] asciiImage = asciiAlgorithm.run();
         outPut.out(asciiImage);
-        asciiAlgorithm.resolutionChangeFlag=false;
+        imageProcessor.setResolutionChangeFlag(false);
     }
 
     private void handleOutput(String userInput) throws OutputIOException {
@@ -264,9 +261,9 @@ public class Shell {
 
     private void addOrRemoveWithParameter(String command, char charToAddOrRemove) {
         if (command.equals(ADD_MESSAGE.trim())){
-            this.asciiAlgorithm.charMatcher.addChar(charToAddOrRemove);
+            this.subImgCharMatcher.addChar(charToAddOrRemove);
         } else {
-            this.asciiAlgorithm.charMatcher.removeChar(charToAddOrRemove);
+            this.subImgCharMatcher.removeChar(charToAddOrRemove);
         }
     }
 
@@ -308,7 +305,7 @@ public class Shell {
     }
 
     private void printAsciiList(){
-        for (Character asciiCar: this.asciiAlgorithm.charMatcher.getAsciiList()){
+        for (Character asciiCar: this.subImgCharMatcher.asciiSet){
             System.out.print(asciiCar);
         }
         System.out.println();
@@ -320,25 +317,9 @@ public class Shell {
             throw new ResIOException(RESOLUTION_ERROR_MESSAGE);
         }
         if (parts[1].equals(UP_MESSAGE)){
-            int tempRes =  this.asciiAlgorithm.imageProcessor.getResolution() * FACTOR_TWO;
-            if(tempRes > maxRes){
-                throw new ResIOException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
-            }
-            asciiAlgorithm.resolutionChangeFlag=true;
-            this.asciiAlgorithm.imageProcessor.setResolution(tempRes);
-            String message = String.format(RESOLUTION_SET,
-                    this.asciiAlgorithm.imageProcessor.getResolution());
-            System.out.println(message);
+            changeResolution(FACTOR_TWO);
         } else if (parts[1].equals(DOWN_MESSAGE)) {
-            int tempRes =  this.asciiAlgorithm.imageProcessor.getResolution()/ FACTOR_TWO;
-            if(tempRes < minRes){
-                throw new ResIOException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
-            }
-            asciiAlgorithm.resolutionChangeFlag=true;
-            this.asciiAlgorithm.imageProcessor.setResolution(tempRes);
-            String message = String.format(RESOLUTION_SET,
-                    this.asciiAlgorithm.imageProcessor.getResolution());
-            System.out.println(message);
+            changeResolution((float) 1 / FACTOR_TWO);
         } else {
             throw new ResIOException(RESOLUTION_ERROR_MESSAGE);
         }
@@ -347,14 +328,15 @@ public class Shell {
     // check if you can use it in the method above.
     // sugested by the chat
     // I think it doesn't work because it's only for the increase case
-    private void changeResolution(int factor) throws ResIOException {
-        int tempRes = asciiAlgorithm.imageProcessor.getResolution() * FACTOR_TWO;
-        if (tempRes < minRes || tempRes > maxRes) {
+    private void changeResolution(float factor) throws ResIOException {
+        float tempRes = this.imageProcessor.getResolution() * factor;
+        if (tempRes < this.imageProcessor.getMinRes() || tempRes > this.imageProcessor.getMaxRes()) {
             throw new ResIOException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
         }
-        asciiAlgorithm.imageProcessor.setResolution(tempRes);
-        asciiAlgorithm.resolutionChangeFlag = true;
-        System.out.printf(RESOLUTION_SET, tempRes);
+        this.imageProcessor.setResolution((int)tempRes);
+//        imageProcessor.setResolutionChangeFlag(true);
+        System.out.printf(RESOLUTION_SET, (int)tempRes);
+        System.out.println();
     }
 
     private void changeRound(String userInput) throws RoundIOException {
@@ -363,13 +345,14 @@ public class Shell {
             throwRoundException();
         }
         switch (parts[1]) {
-            case DOWN_MESSAGE -> asciiAlgorithm.charMatcher.setRound(DOWN_MESSAGE);
-            case UP_MESSAGE -> asciiAlgorithm.charMatcher.setRound(UP_MESSAGE);
-            case ABSOLUTE_ROUND -> asciiAlgorithm.charMatcher.setRound(ABSOLUTE_ROUND);
+            case DOWN_MESSAGE -> subImgCharMatcher.setRound(DOWN_MESSAGE);
+            case UP_MESSAGE -> subImgCharMatcher.setRound(UP_MESSAGE);
+            case ABSOLUTE_ROUND -> subImgCharMatcher.setRound(ABSOLUTE_ROUND);
             default -> throwRoundException();
         }
-        System.out.println(asciiAlgorithm.charMatcher.kindOfRound);
+        System.out.println(subImgCharMatcher.kindOfRound);
     }
+
 
     private void throwRoundException() throws RoundIOException {
         throw new RoundIOException(ROUND_ERROR_MESSAGE);
@@ -391,3 +374,5 @@ public class Shell {
 //  3) See if we can you the helper func in line 229 to the func in 199. (from chet)
 //  4) Is it better to use getters and setters or the field itself? resolution we made as a private field
 //     and made getter and setters but for all the rest we didnt.
+//  5) handle image field of shell.
+//  6) Handle the problem of a k.

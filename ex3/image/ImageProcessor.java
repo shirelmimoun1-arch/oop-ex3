@@ -24,26 +24,32 @@ public class ImageProcessor {
      */
     public static final double MAX_COLOR_VALUE = 255.0;
 
-    private final Image image;
+    private ArrayList<ArrayList<Double>> subImageBrightness2DArray;
+    private boolean resolutionChangeFlag;
     private int resolution ;
+    private final Image originalImage;
+    private final int minRes;
+    private final int maxRes;
+    private Image paddedImage;
+    private ArrayList<ArrayList<Image>> subImages2DArray;
 
     /**
      * Constructor for ImageProcessor
-     * @param image      - the image to be processed
-     * @param resolution - the resolution of the image
+     * @param originalImage      - the originalImage to be processed
+     * @param resolution - the resolution of the originalImage
      */
-    public ImageProcessor(Image image, int resolution) {
-        this.image = image;
+    public ImageProcessor(Image originalImage, int resolution) {
+        this.originalImage = originalImage;
         this.resolution = resolution;
+        this.subImageBrightness2DArray = null;
+        this.subImages2DArray = null;
+        createPaddedImage();
+        this.minRes = Math.max(1, paddedImage.getWidth() / paddedImage.getHeight());
+        this.maxRes = paddedImage.getWidth();
     }
 
-    /**
-     * This method pads and divides an image into smaller images.
-     * @return ArrayList of images
-     */
-    public ArrayList<ArrayList<Image>> padderAndDivider() {
-        Image padderImage = padderImage();
-        return divideImage(padderImage);
+    public ArrayList<ArrayList<Double>> getSubImageBrightness2DArray(){
+        return subImageBrightness2DArray;
     }
 
     /**
@@ -60,6 +66,7 @@ public class ImageProcessor {
      */
     public void setResolution(int newResolution){
         this.resolution = newResolution;
+        setResolutionChangeFlag(true);
     }
 
     private boolean isPowerOfTwo(int n) {
@@ -83,13 +90,13 @@ public class ImageProcessor {
         return sizeImage;
     }
 
-    private Image padderImage() {
-        int[] newSize = closePower2(image.getHeight(), image.getWidth());
+    private void createPaddedImage() {
+        int[] newSize = closePower2(originalImage.getHeight(), originalImage.getWidth());
         int newHeight = newSize[0];
         int newWidth = newSize[1];
         //for simetry padder:
-        int padTop = (newHeight - image.getHeight()) / 2;
-        int padLeft = (newWidth - image.getWidth()) / 2;
+        int padTop = (newHeight - originalImage.getHeight()) / 2;
+        int padLeft = (newWidth - originalImage.getWidth()) / 2;
         Color[][] newPixelArray = new Color[newHeight][newWidth];
         // Fill with white
         for (int i = 0; i < newHeight; i++) {
@@ -98,17 +105,17 @@ public class ImageProcessor {
             }
         }
         // Copy original image
-        for (int i = 0; i < image.getHeight(); i++) {
-            for (int j = 0; j < image.getWidth(); j++) {
-                newPixelArray[i + padTop][j + padLeft] = image.getPixel(i, j);
+        for (int i = 0; i < originalImage.getHeight(); i++) {
+            for (int j = 0; j < originalImage.getWidth(); j++) {
+                newPixelArray[i + padTop][j + padLeft] = originalImage.getPixel(i, j);
             }
         }
-        return new Image(newPixelArray, newWidth, newHeight);
+        this.paddedImage = new Image(newPixelArray, newWidth, newHeight);
     }
 
-    private  ArrayList<ArrayList<Image>> divideImage(Image padderImage) {
-        int subImageWidth = padderImage.getWidth() / this.resolution;
-        int subImageHeight = padderImage.getHeight() / this.resolution;
+    private ArrayList<ArrayList<Image>> divideImage() {
+        int subImageWidth = this.paddedImage.getWidth() / this.resolution;
+        int subImageHeight = this.paddedImage.getHeight() / this.resolution;
         ArrayList<ArrayList<Image>> subImagesMatrix = new ArrayList<>();
         // for create subImage:
         for (int row = 0; row < this.resolution; row++) {
@@ -120,7 +127,7 @@ public class ImageProcessor {
                     for (int j = 0; j < subImageWidth; j++) {
                         int x = row * subImageHeight + i;
                         int y = col * subImageWidth + j;
-                        subPixelArray[i][j] = padderImage.getPixel(x, y);
+                        subPixelArray[i][j] = this.paddedImage.getPixel(x, y);
                     }
                 }
                 Image subImage = new Image(subPixelArray, subImageWidth, subImageHeight);
@@ -154,6 +161,38 @@ public class ImageProcessor {
         }
         double avgGrey = sumGrey / numPixels;
         return avgGrey / MAX_COLOR_VALUE;
+    }
+
+    public void createSubImageBrightness2DArray() {
+        this.subImages2DArray = divideImage();
+        this.subImageBrightness2DArray = new ArrayList<>();
+        int numOfRows = this.subImages2DArray.size();
+        int numOfCols = this.subImages2DArray.get(0).size();
+        for (int i = 0; i < numOfRows; i++) {
+            ArrayList<Double> brightnessRow = new ArrayList<>();
+            for (int j = 0; j < numOfCols; j++) {
+                Image subImage = this.subImages2DArray.get(i).get(j);
+                double subImageBrightness = subImageBrightness(subImage);
+                brightnessRow.add(subImageBrightness);
+            }
+            this.subImageBrightness2DArray.add(brightnessRow);
+        }
+    }
+
+    public boolean isResolutionChangeFlag() {
+        return resolutionChangeFlag;
+    }
+
+    public void setResolutionChangeFlag(boolean resolutionChangeFlag) {
+        this.resolutionChangeFlag = resolutionChangeFlag;
+    }
+
+    public int getMinRes() {
+        return minRes;
+    }
+
+    public int getMaxRes() {
+        return maxRes;
     }
 }
 
