@@ -11,19 +11,19 @@ public class SubImgCharMatcher {
     /**
      * A set of ASCII characters used for matching.
      */
-    public TreeSet<Character> asciiSet;
+    private TreeSet<Character> asciiSet;
     /**
      * Maps brightness values to ASCII characters (step 1 of normalization).
      */
-    public TreeMap<Double, ArrayList<Character>> brightnessAsciiMapStep1;
+    private TreeMap<Double, ArrayList<Character>> brightnessAsciiMapStep1;
     /**
      * Maps normalized brightness values to ASCII characters (step 2 of normalization).
      */
-    public TreeMap<Double, Character> brightnessAsciiMapStep2;
+    private TreeMap<Double, Character> brightnessAsciiMapStep2;
     /**
      * Determines the rounding behavior when matching brightness to characters.
      */
-    public String kindOfRound;
+    private String kindOfRound;
 
 
     /**
@@ -39,6 +39,10 @@ public class SubImgCharMatcher {
         this.brightnessAsciiMapStep1 = new TreeMap<>();
         this.brightnessAsciiMapStep2 = new TreeMap<>();
         createAsciiBrightnessMapStep1(charset);
+    }
+
+    public TreeSet<Character> getAsciiSet(){
+        return this.asciiSet;
     }
 
     /**

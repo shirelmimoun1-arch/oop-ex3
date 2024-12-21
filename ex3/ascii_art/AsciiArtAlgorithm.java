@@ -29,17 +29,17 @@ public class AsciiArtAlgorithm {
      * @return a 2D char array representing the ASCII art.
      */
     public char[][] run() {
-        if(imageProcessor.getSubImageBrightness2DArray() == null ||
+        if(imageProcessor.getSubImageBrightnessMatrix() == null ||
                 imageProcessor.getResolutionHasChangedFlag()) {
             imageProcessor.createSubImageBrightness2DArray();
         }
-        int numOfRows = imageProcessor.getSubImageBrightness2DArray().size();
-        int numOfCols = imageProcessor.getSubImageBrightness2DArray().get(0).size();
+        int numOfRows = imageProcessor.getSubImageBrightnessMatrix().length;
+        int numOfCols = imageProcessor.getSubImageBrightnessMatrix()[0].length;
         char[][] asciiImage = new char[numOfRows][numOfCols];
         for (int i = 0; i < numOfRows; i++) {
             for (int j = 0; j < numOfCols; j++) {
                 asciiImage[i][j] = this.subImgCharMatcher.getCharByImageBrightness(
-                        imageProcessor.getSubImageBrightness2DArray().get(i).get(j));
+                        imageProcessor.getSubImageBrightnessMatrix()[i][j]);
             }
         }
         return asciiImage;

@@ -209,7 +209,7 @@ public class Shell {
 
     private void handleAsciiAlgorithm() throws AsciiAlgorithmIOException{
         AsciiArtAlgorithm asciiAlgorithm = new AsciiArtAlgorithm(this.imageProcessor, this.subImgCharMatcher);
-        if (this.subImgCharMatcher.asciiSet.size() < 2) {
+        if (this.subImgCharMatcher.getAsciiSet().size() < 2) {
             throw new AsciiAlgorithmIOException(ASCII_ALGORITHM_ERROR_MESSAGE);
         }
         char[][] asciiImage = asciiAlgorithm.run();
@@ -301,7 +301,7 @@ public class Shell {
     }
 
     private void printAsciiList(){
-        for (Character asciiCar: this.subImgCharMatcher.asciiSet){
+        for (Character asciiCar: this.subImgCharMatcher.getAsciiSet()){
             System.out.print(asciiCar);
         }
         System.out.println();
