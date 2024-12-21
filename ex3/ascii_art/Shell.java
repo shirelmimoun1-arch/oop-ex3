@@ -331,8 +331,6 @@ public class Shell {
         }
         this.imageProcessor.setResolution((int)tempRes);
         System.out.printf(RESOLUTION_SET, (int)tempRes);
-        this.imageProcessor.setResolution((int) tempRes);
-        System.out.printf(RESOLUTION_SET, (int) tempRes);
         System.out.println();
     }
 
