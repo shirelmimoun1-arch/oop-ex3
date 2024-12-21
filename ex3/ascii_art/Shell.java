@@ -16,7 +16,6 @@ public class Shell {
     /**
      * The ASCII chars array from 0 to 9.
      * Used as the default character set for the ASCII art generator.
-     *
      */
     public static final char[] DEAFAULT_ASCII_CHARS = {'0', '1', '2', '3', '4', '5', '6', '7', '9', '8'};
     /**
@@ -66,7 +65,7 @@ public class Shell {
     /**
      * The command to change the rounding method.
      */
-    public static final String ROUND_MESSAGE = "round";
+    public static final String ROUND_MESSAGE = "round ";
     /**
      * The command to add or remove the space character.
      */
@@ -104,17 +103,14 @@ public class Shell {
      */
     public static final String RUN_ASCII_ALGORITHM = "asciiArt ";
     /**
+     * The error message for an incorrect format from user input.
+     */
+    public static final String INCORRECT_FORMAT_MESSAGE = "Did not %sdue to incorrect format.";
+
+    /**
      * The error message for an invalid command.
      */
-    public static final String COMMAND_ERROR_MESSAGE = "Did not execute due to incorrect command.";
-    /**
-     * The error message for an invalid add operation.
-     */
-    public static final String ADD_ERROR_MESSAGE = "Did not add due to incorrect format.";
-    /**
-     * The error message for an invalid remove operation.
-     */
-    public static final String REMOVE_ERROR_MESSAGE = "Did not remove due to incorrect format.";
+    public static final String COMMAND_ERROR_MESSAGE = "execute ";
     /**
      * The error message for a resolution out of range.
      */
@@ -127,32 +123,29 @@ public class Shell {
     /**
      * The error message for an invalid resolution command.
      */
-    public static final String RESOLUTION_ERROR_MESSAGE =
-            "Did not change resolution due to incorrect format.";
+    public static final String RESOLUTION_ERROR_MESSAGE = "change resolution ";
     /**
      * The error message for an invalid output command.
      */
     public static final String OUTPUT_ERROR_MESSAGE =
-            "Did not change output method due to incorrect format.";
+            "change output ";
     /**
      * The error message for running the ASCII algorithm with a small charset.
      */
     public static final String ASCII_ALGORITHM_ERROR_MESSAGE = "Did not execute. Charset is too small.";
+
     /**
      * The error message for an invalid rounding command.
      */
     public static final String ROUND_ERROR_MESSAGE =
-            "Did not change rounding method due to incorrect format.";
+            "change rounding ";
     /**
      * The factor by which to increase the resolution.
      */
     public static final int FACTOR_TWO = 2;
 
     private final SubImgCharMatcher subImgCharMatcher;
-
     private AsciiOutput outPut;
-//    private int minRes;
-//    private int maxRes;
     private ImageProcessor imageProcessor;
 
     /**
@@ -165,13 +158,14 @@ public class Shell {
 
     /**
      * Runs the ASCII art shell interface.
+     *
      * @param imageName The name of the image file to be processed.
      */
     public void run(String imageName) {
         Image image;
         try {
             image = new Image(imageName);
-        } catch (IOException e){
+        } catch (IOException e) {
             return;
         }
         this.imageProcessor = new ImageProcessor(image, DEFAULT_RESOLUTION);
@@ -183,16 +177,13 @@ public class Shell {
             userInput = KeyboardInput.readLine();
             try {
                 processCommand(userInput);
-            } catch (AddIOException | RemoveIOException | ResIOException | RoundIOException |
-                    OutputIOException | AsciiAlgorithmIOException | CommandIOException e) {
+            } catch (IncorrectFormatIOException | InvalidOperationException e) {
                 System.out.println(e.getMessage());
             }
         } while (!userInput.equals(EXIT_MESSAGE.trim()) && !userInput.startsWith(EXIT_MESSAGE));
     }
 
-    private void processCommand(String userInput) throws AddIOException, RemoveIOException,
-            ResIOException, RoundIOException, OutputIOException, AsciiAlgorithmIOException,
-            CommandIOException{
+    private void processCommand(String userInput) throws IncorrectFormatIOException, InvalidOperationException {
         if (userInput.equals(CHARS_MESSAGE.trim()) || userInput.startsWith(CHARS_MESSAGE)) {
             printAsciiList();
         } else if (userInput.equals(ADD_MESSAGE.trim()) || userInput.startsWith(ADD_MESSAGE) ||
@@ -207,42 +198,45 @@ public class Shell {
         } else if (userInput.equals(RUN_ASCII_ALGORITHM.trim()) || userInput.startsWith(RUN_ASCII_ALGORITHM)) {
             handleAsciiAlgorithm();
         } else if (!userInput.equals(EXIT_MESSAGE.trim()) && !userInput.startsWith(EXIT_MESSAGE)) {
-            throw new CommandIOException(COMMAND_ERROR_MESSAGE);
+            String message = String.format(INCORRECT_FORMAT_MESSAGE, COMMAND_ERROR_MESSAGE);
+            throw new IncorrectFormatIOException(message);
+            //COMMAND_ERROR_MESSAGE
         }
     }
 
-    private void handleAsciiAlgorithm() throws AsciiAlgorithmIOException{
+    private void handleAsciiAlgorithm() throws InvalidOperationException {
         AsciiArtAlgorithm asciiAlgorithm = new AsciiArtAlgorithm(this.imageProcessor, this.subImgCharMatcher);
         if (this.subImgCharMatcher.asciiSet.size() < 2) {
-            throw new AsciiAlgorithmIOException(ASCII_ALGORITHM_ERROR_MESSAGE);
+            throw new InvalidOperationException(ASCII_ALGORITHM_ERROR_MESSAGE);
         }
         char[][] asciiImage = asciiAlgorithm.run();
         outPut.out(asciiImage);
         imageProcessor.setResolutionChangeFlag(false);
     }
 
-    private void handleOutput(String userInput) throws OutputIOException {
+    private void handleOutput(String userInput) throws IncorrectFormatIOException {
         String[] parts = userInput.split(SPACE);
-        if (parts.length == 1){
-            throw new OutputIOException(OUTPUT_ERROR_MESSAGE);
+        String message = String.format(INCORRECT_FORMAT_MESSAGE, OUTPUT_ERROR_MESSAGE);
+        if (parts.length == 1) {
+            throw new IncorrectFormatIOException(message);
         }
         String operation = parts[1];
         switch (operation) {
-            case HTML_OPTION :
+            case HTML_OPTION:
                 this.outPut = new HtmlAsciiOutput(HTML_FILE_NAME, HTML_FONT);
                 break;
-            case CONSOLE_OPTION :
+            case CONSOLE_OPTION:
                 this.outPut = new ConsoleAsciiOutput();
                 break;
-            default :
-                throw new OutputIOException(OUTPUT_ERROR_MESSAGE);
+            default:
+                throw new IncorrectFormatIOException(message);
         }
     }
 
-    private void handleAddAndRemoveRequest(String userInput) throws AddIOException, RemoveIOException {
+    private void handleAddAndRemoveRequest(String userInput) throws IncorrectFormatIOException {
         String[] parts = userInput.split(SPACE);
         String command = parts[0];
-        if (parts.length == 1){
+        if (parts.length == 1) {
             throwAddOrRemoveException(command);
         }
         String operation = parts[1];
@@ -250,9 +244,9 @@ public class Shell {
             addOrRemoveSingleChar(operation, command);
         } else if (operation.equals(ALL_MESSAGE)) {
             addOrRemoveAllAsciiCharacters(command);
-        } else if (operation.equals(SPACE_MESSAGE)){
+        } else if (operation.equals(SPACE_MESSAGE)) {
             addOrRemoveWithParameter(command, SPACE.charAt(0));
-        } else if (operation.contains(HYPHEN)){
+        } else if (operation.contains(HYPHEN)) {
             addOrRemoveRangeOfCharacters(operation, command);
         } else {
             throwAddOrRemoveException(command);
@@ -260,23 +254,25 @@ public class Shell {
     }
 
     private void addOrRemoveWithParameter(String command, char charToAddOrRemove) {
-        if (command.equals(ADD_MESSAGE.trim())){
+        if (command.equals(ADD_MESSAGE.trim())) {
             this.subImgCharMatcher.addChar(charToAddOrRemove);
         } else {
             this.subImgCharMatcher.removeChar(charToAddOrRemove);
         }
     }
 
-    private void throwAddOrRemoveException(String command) throws AddIOException, RemoveIOException {
-        if(command.equals(ADD_MESSAGE.trim())){
-            throw new AddIOException(ADD_ERROR_MESSAGE);
+    private void throwAddOrRemoveException(String command) throws IncorrectFormatIOException {
+        if (command.equals(ADD_MESSAGE.trim())) {
+            String message = String.format(INCORRECT_FORMAT_MESSAGE, ADD_MESSAGE);
+            throw new IncorrectFormatIOException(message);
         } else {
-            throw new RemoveIOException(REMOVE_ERROR_MESSAGE);
+            String message = String.format(INCORRECT_FORMAT_MESSAGE, REMOVE_MESSAGE);
+            throw new IncorrectFormatIOException(message);
         }
     }
 
     private void addOrRemoveRangeOfCharacters(String command, String userInput)
-            throws AddIOException, RemoveIOException {
+            throws IncorrectFormatIOException {
         String[] parts = command.split(HYPHEN);
         if (parts.length != 2 || parts[0].length() != 1 || parts[1].length() != 1) {
             throwAddOrRemoveException(command);
@@ -289,7 +285,7 @@ public class Shell {
     }
 
     private void addOrRemoveSingleChar(String operation, String command)
-    throws AddIOException, RemoveIOException {
+            throws IncorrectFormatIOException {
         char charToAdd = operation.charAt(0);
         if (charToAdd >= 32 && charToAdd <= 126) {
             addOrRemoveWithParameter(command, charToAdd);
@@ -304,44 +300,44 @@ public class Shell {
         }
     }
 
-    private void printAsciiList(){
-        for (Character asciiCar: this.subImgCharMatcher.asciiSet){
+    private void printAsciiList() {
+        for (Character asciiCar : this.subImgCharMatcher.asciiSet) {
             System.out.print(asciiCar);
         }
         System.out.println();
     }
 
-    private void upAndDownResolution(String userInput) throws ResIOException {
+    private void upAndDownResolution(String userInput) throws IncorrectFormatIOException, InvalidOperationException {
         String[] parts = userInput.split(SPACE);
-        if (parts.length == 1){
-            throw new ResIOException(RESOLUTION_ERROR_MESSAGE);
+        String message = String.format(INCORRECT_FORMAT_MESSAGE, RESOLUTION_ERROR_MESSAGE);
+        if (parts.length == 1) {
+            throw new IncorrectFormatIOException(message);
         }
-        if (parts[1].equals(UP_MESSAGE)){
+        if (parts[1].equals(UP_MESSAGE)) {
             changeResolution(FACTOR_TWO);
         } else if (parts[1].equals(DOWN_MESSAGE)) {
             changeResolution((float) 1 / FACTOR_TWO);
         } else {
-            throw new ResIOException(RESOLUTION_ERROR_MESSAGE);
+            throw new IncorrectFormatIOException(message);
         }
     }
 
     // check if you can use it in the method above.
     // sugested by the chat
-    // I think it doesn't work because it's only for the increase case
-    private void changeResolution(float factor) throws ResIOException {
+    private void changeResolution(float factor) throws InvalidOperationException {
         float tempRes = this.imageProcessor.getResolution() * factor;
         if (tempRes < this.imageProcessor.getMinRes() || tempRes > this.imageProcessor.getMaxRes()) {
-            throw new ResIOException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
+            throw new InvalidOperationException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
         }
-        this.imageProcessor.setResolution((int)tempRes);
+        this.imageProcessor.setResolution((int) tempRes);
 //        imageProcessor.setResolutionChangeFlag(true);
-        System.out.printf(RESOLUTION_SET, (int)tempRes);
+        System.out.printf(RESOLUTION_SET, (int) tempRes);
         System.out.println();
     }
 
-    private void changeRound(String userInput) throws RoundIOException {
+    private void changeRound(String userInput) throws IncorrectFormatIOException {
         String[] parts = userInput.split(SPACE);
-        if (parts.length == 1){
+        if (parts.length == 1) {
             throwRoundException();
         }
         switch (parts[1]) {
@@ -350,15 +346,17 @@ public class Shell {
             case ABSOLUTE_ROUND -> subImgCharMatcher.setRound(ABSOLUTE_ROUND);
             default -> throwRoundException();
         }
-        System.out.println(subImgCharMatcher.kindOfRound);
     }
 
 
-    private void throwRoundException() throws RoundIOException {
-        throw new RoundIOException(ROUND_ERROR_MESSAGE);
+    private void throwRoundException() throws IncorrectFormatIOException {
+        String message = String.format(INCORRECT_FORMAT_MESSAGE, ROUND_ERROR_MESSAGE);
+        throw new IncorrectFormatIOException(message);
     }
+
     /**
      * The main method to run the ASCII art shell.
+     *
      * @param args the command-line arguments. The argument is the name of the image file.
      */
     public static void main(String[] args) {
