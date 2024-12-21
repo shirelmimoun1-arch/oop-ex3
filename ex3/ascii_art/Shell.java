@@ -205,7 +205,7 @@ public class Shell {
 
     private void handleAsciiAlgorithm() throws InvalidOperationException {
         AsciiArtAlgorithm asciiAlgorithm = new AsciiArtAlgorithm(this.imageProcessor, this.subImgCharMatcher);
-        if (this.subImgCharMatcher.asciiSet.size() < 2) {
+        if (this.subImgCharMatcher.getAsciiSet().size() < 2) {
             throw new InvalidOperationException(ASCII_ALGORITHM_ERROR_MESSAGE);
         }
         char[][] asciiImage = asciiAlgorithm.run();
@@ -299,8 +299,6 @@ public class Shell {
         }
     }
 
-//    private void printAsciiList() {
-//        for (Character asciiCar : this.subImgCharMatcher.asciiSet) {
     private void printAsciiList(){
         for (Character asciiCar: this.subImgCharMatcher.getAsciiSet()){
             System.out.print(asciiCar);
@@ -342,8 +340,6 @@ public class Shell {
         String[] parts = userInput.split(SPACE);
         if (parts.length == 1) {
             throwRoundException();
-//        if (parts.length == 1){
-//            throw new RoundIOException(ROUND_ERROR_MESSAGE);
         }
         switch (parts[1]) {
             case DOWN_MESSAGE -> subImgCharMatcher.setRound(DOWN_MESSAGE);
@@ -375,8 +371,10 @@ public class Shell {
 //      1. IncorrectFormatIOException for all incorrect command
 //      2. IncorrectSettingsIOException for chars too small
 //      3. IncorrectResolution IOException for resolution exceeding boundaries.
+//  1.5) Smile :)
 //  2) Check in which package to put the exception classes.
 //  3) Is it better to use getters and setters or the field itself? resolution we made as a private field
 //     and made getter and setters but for all the rest we didnt.
 //  5) handle image field of shell.
 //  6) Handle the problem of a k.
+//
