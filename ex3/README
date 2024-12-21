@@ -3,28 +3,49 @@ shirlel25,talia3
 
 1.
 
-Choosing TreeMap data structure to store the ascii characters and their normalized brightness:
-First we concluded that the best way to store each ascii character along with its brightness is by
-the Map structure. Then, according to the operations that need to be done on the data structure we
-decided on the specific class.
-We chose a TreeMap to store the ascii characters and their normalized brightness, and the HashMap to store
-the ascii characters and their regular brightness.
-TreeMap advantages :
-    Sorted Data: TreeMap maintains its keys in sorted order, which makes it suitable for range queries
-                 and finding the closest value to a given key.
-    1) Efficient access to boundary values: The TreeMap can retrieve the minimum and maximum
-        keys in O(1) time using firstKey() and lastKey().
-        This way we can get the maximum and minimum brightness efficiently to calculate every
-        ascii character's brightness.
-    2) Efficient Queries: You can use ceilingKey() (smallest key greater than or equal to x) and floorKey()
-        (largest key less than or equal to x) to find the closest brightness values in O(log n) time.
-        This allows us to find the closest brightness value to a sub-image efficiently.
 
-HashMap advantages :
-    Adding and removing items from the map has time complexity of O(1).
-    Its the best fit for our regular-brightness-ascii map because it allows us to add and remove
-    ascii characters in time complexity of O(1). (which is a common operation in our program).
+2.
+Choosing TreeMap to Store ASCII Characters and Their Normalized Brightness
+To store ASCII characters along with their brightness, we identified the Map structure as the most suitable
+choice.
+Based on the required operations, we decided to use the TreeMap class, which holds pairs of
+(Double, ArrayList<Character>) to store brightness values before normalization and the corresponding
+ASCII characters.
 
-Memory-wise, the TreeMap is better than a HashMap because it requires less memory.
-In HashSet it allocates memory for all the table, even if its not full.
-In the TreeMap it allocates memory for each element at a time.
+Advantages
+    1) Dynamic Storage with ArrayList as Values:
+        Using an ArrayList allows us to group all ASCII characters that share the same brightness without
+        predefining the required space. This is especially useful since the number of characters with the
+        same brightness is not known beforehand.
+
+    2) Efficient Boundary Value Operations:
+        The TreeMap provides efficient access to boundary values:
+          - Retrieve Minimum and Maximum Keys: Using firstKey() and lastKey() operations,
+          we can efficiently obtain
+          the minimum and maximum brightness values in O(1) time.
+          - Efficient Updates for Normalization: When a new character is added or removed,
+          we can quickly check if it affects the current minimum or maximum brightness.
+          This ensures that recalculating the normalized brightness values is done only when necessary,
+          improving performance.
+
+Choosing TreeMap to Store Normalized Brightness Values and Corresponding ASCII Characters
+We chose to use a TreeMap that holds pairs of (Double, Character) to store normalized brightness values
+and their corresponding ASCII characters.
+
+Advantages:
+    1) Sorted Data:
+       The TreeMap maintains its keys in sorted order, making it ideal for operations that require range
+       queries or locating the closest value to a given key.
+       This allows us to efficiently find the closest brightness value to a sub-image in O(logn) time,
+       ensuring quick and accurate character matching based on brightness.
+
+
+Choosing TreeSet to Store ASCII Characters
+We chose to use a TreeSet to store all the ASCII characters.
+
+Advantages:
+    1) Automatically Sorted Data
+       The TreeSet maintains its elements in natural order (sorted by ASCII value),
+       making it ideal for operations requiring sorted output.
+       This ensures that the ASCII characters can be efficiently printed in ascending order of their
+       ASCII values without requiring additional sorting steps.

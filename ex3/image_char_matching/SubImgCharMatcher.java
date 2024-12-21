@@ -11,19 +11,19 @@ public class SubImgCharMatcher {
     /**
      * A set of ASCII characters used for matching.
      */
-    public TreeSet<Character> asciiSet;
+    private TreeSet<Character> asciiSet;
     /**
      * Maps brightness values to ASCII characters (step 1 of normalization).
      */
-    public TreeMap<Double, ArrayList<Character>> brightnessAsciiMapStep1;
+    private TreeMap<Double, ArrayList<Character>> brightnessAsciiMapStep1;
     /**
      * Maps normalized brightness values to ASCII characters (step 2 of normalization).
      */
-    public TreeMap<Double, Character> brightnessAsciiMapStep2;
+    private TreeMap<Double, Character> brightnessAsciiMapStep2;
     /**
      * Determines the rounding behavior when matching brightness to characters.
      */
-    public String kindOfRound;
+    private String kindOfRound;
 
 
     /**
@@ -41,6 +41,10 @@ public class SubImgCharMatcher {
         createAsciiBrightnessMapStep1(charset);
     }
 
+    public TreeSet<Character> getAsciiSet(){
+        return this.asciiSet;
+    }
+
     /**
      * Sets the rounding mode for matching brightness values.
      * @param kindOfRound the type of rounding to use (`UP`, `DOWN`, or `ABSOLUTE`).
@@ -56,7 +60,8 @@ public class SubImgCharMatcher {
         }
     }
 
-    private void createAsciiBrightnessMapStep2(TreeMap<Double, ArrayList<Character>> brightnessAsciiMapStep1) {
+    private void createAsciiBrightnessMapStep2(TreeMap<Double,
+            ArrayList<Character>> brightnessAsciiMapStep1) {
         for (Map.Entry<Double, ArrayList<Character>> entry : brightnessAsciiMapStep1.entrySet()) {
             Double minBrightness = brightnessAsciiMapStep1.firstKey();
             Double maxBrightness = brightnessAsciiMapStep1.lastKey();

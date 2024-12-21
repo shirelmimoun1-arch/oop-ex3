@@ -1,7 +1,6 @@
 package image;
 
 import java.awt.*;
-import java.util.ArrayList;
 
 /**
  * This class represents an image processor that can pad and divide an image into smaller images.
@@ -24,36 +23,29 @@ public class ImageProcessor {
      */
     public static final double MAX_COLOR_VALUE = 255.0;
 
-    private ArrayList<ArrayList<Double>> subImageBrightness2DArray;
-    private boolean resolutionChangeFlag;
+    private boolean resolutionHasChangedFlag;
     private int resolution ;
     private final Image originalImage;
-    private final int minRes;
-    private final int maxRes;
+    private final int minResolution;
+    private final int maxResolution;
     private Image paddedImage;
-    private ArrayList<ArrayList<Image>> subImages2DArray;
+    private double[][] subImageBrightnessMatrix;
 
     /**
-     * Constructor for ImageProcessor.
-     * @param originalImage - the originalImage to be processed.
-     * @param resolution - the resolution.
+     * Constructor for ImageProcessor
+     * @param originalImage      - the originalImage to be processed
+     * @param resolution - the resolution of the originalImage
      */
     public ImageProcessor(Image originalImage, int resolution) {
         this.originalImage = originalImage;
         this.resolution = resolution;
-        this.subImageBrightness2DArray = null;
-        this.subImages2DArray = null;
         createPaddedImage();
-        this.minRes = Math.max(1, paddedImage.getWidth() / paddedImage.getHeight());
-        this.maxRes = paddedImage.getWidth();
+        this.minResolution = Math.max(1, paddedImage.getWidth() / paddedImage.getHeight());
+        this.maxResolution = paddedImage.getWidth();
     }
 
-    /**
-     *
-     * @return
-     */
-    public ArrayList<ArrayList<Double>> getSubImageBrightness2DArray(){
-        return subImageBrightness2DArray;
+    public double[][] getSubImageBrightnessMatrix(){
+        return subImageBrightnessMatrix;
     }
 
     /**
@@ -65,12 +57,12 @@ public class ImageProcessor {
     }
 
     /**
-     * This method sets the resolution of the image.
+     * This method sets the resolution of the image, And updates the resolution change flag to true.
      * @param newResolution - the new resolution of the image
      */
     public void setResolution(int newResolution){
         this.resolution = newResolution;
-        setResolutionChangeFlag(true);
+        setResolutionHasChangedFlag(true);
     }
 
     private boolean isPowerOfTwo(int n) {
@@ -98,7 +90,7 @@ public class ImageProcessor {
         int[] newSize = closePower2(originalImage.getHeight(), originalImage.getWidth());
         int newHeight = newSize[0];
         int newWidth = newSize[1];
-        //for symmetry padder:
+        // For symmetry padding:
         int padTop = (newHeight - originalImage.getHeight()) / 2;
         int padLeft = (newWidth - originalImage.getWidth()) / 2;
         Color[][] newPixelArray = new Color[newHeight][newWidth];
@@ -117,40 +109,36 @@ public class ImageProcessor {
         this.paddedImage = new Image(newPixelArray, newWidth, newHeight);
     }
 
+    private Image[][] divideImage() {
+        int subImageSize = this.paddedImage.getWidth() / this.resolution;
+        int subImagesMatrixNumOfRows = this.paddedImage.getHeight() / subImageSize;
+        int subImagesMatrixNumOfCols = this.resolution;
+        Image[][] subImagesMatrix = new Image[subImagesMatrixNumOfRows][subImagesMatrixNumOfCols];
+        for (int row = 0; row < subImagesMatrixNumOfRows; row++) {
+            for (int col = 0; col < subImagesMatrixNumOfCols; col++) {
+                Color[][] subPixelArray = new Color[subImageSize][subImageSize];
 
-private ArrayList<ArrayList<Image>> divideImage() {
-    int subImageSize = this.paddedImage.getWidth() / this.resolution;
-    int numOfRows = paddedImage.getHeight() / subImageSize;
-
-    ArrayList<ArrayList<Image>> subImagesMatrix = new ArrayList<>();
-    // for create subImage:
-    for (int row = 0; row < numOfRows; row++) {
-        ArrayList<Image> rowImages = new ArrayList<>();
-        for (int col = 0; col < this.resolution; col++) {
-            Color[][] subPixelArray = new Color[subImageSize][subImageSize];
-
-            for (int i = 0; i < subImageSize; i++) {
-                for (int j = 0; j < subImageSize; j++) {
-                    int x = row * subImageSize + i;
-                    int y = col * subImageSize + j;
-                    subPixelArray[i][j] = this.paddedImage.getPixel(x, y);
+                for (int i = 0; i < subImageSize; i++) {
+                    for (int j = 0; j < subImageSize; j++) {
+                        int x = row * subImageSize + i;
+                        int y = col * subImageSize + j;
+                        subPixelArray[i][j] = this.paddedImage.getPixel(x, y);
+                    }
                 }
+                Image subImage = new Image(subPixelArray, subImageSize, subImageSize);
+                subImagesMatrix[row][col] = subImage;
             }
-            Image subImage = new Image(subPixelArray, subImageSize, subImageSize);
-            rowImages.add(subImage);
         }
-        subImagesMatrix.add(rowImages);
+        return subImagesMatrix;
     }
-    return subImagesMatrix;
-}
+
 
     /**
      * This method returns the average brightness of the image.
      * @param image - the image to be processed
      * @return the average brightness of sub-image
      */
-
-    public double subImageBrightness(Image image) {
+    private double subImageBrightness(Image image) {
         int width = image.getWidth();
         int height = image.getHeight();
         int numPixels = width * height;
@@ -170,35 +158,34 @@ private ArrayList<ArrayList<Image>> divideImage() {
     }
 
     public void createSubImageBrightness2DArray() {
-        this.subImages2DArray = divideImage();
-        this.subImageBrightness2DArray = new ArrayList<>();
-        int numOfRows = this.subImages2DArray.size();
-        int numOfCols = this.subImages2DArray.get(0).size();
+        Image[][] subImagesMatrix = divideImage();
+        int numOfRows = subImagesMatrix.length;
+        int numOfCols = subImagesMatrix[0].length;
+        this.subImageBrightnessMatrix =
+                new double[numOfRows][numOfCols];
         for (int i = 0; i < numOfRows; i++) {
-            ArrayList<Double> brightnessRow = new ArrayList<>();
             for (int j = 0; j < numOfCols; j++) {
-                Image subImage = this.subImages2DArray.get(i).get(j);
+                Image subImage = subImagesMatrix[i][j];
                 double subImageBrightness = subImageBrightness(subImage);
-                brightnessRow.add(subImageBrightness);
+                this.subImageBrightnessMatrix[i][j] = subImageBrightness;
             }
-            this.subImageBrightness2DArray.add(brightnessRow);
         }
     }
 
-    public boolean isResolutionChangeFlag() {
-        return resolutionChangeFlag;
+    public boolean getResolutionHasChangedFlag() {
+        return resolutionHasChangedFlag;
     }
 
-    public void setResolutionChangeFlag(boolean resolutionChangeFlag) {
-        this.resolutionChangeFlag = resolutionChangeFlag;
+    public void setResolutionHasChangedFlag(boolean resolutionChangeFlag) {
+        this.resolutionHasChangedFlag = resolutionChangeFlag;
     }
 
-    public int getMinRes() {
-        return minRes;
+    public int getMinResolution() {
+        return minResolution;
     }
 
-    public int getMaxRes() {
-        return maxRes;
+    public int getMaxResolution() {
+        return maxResolution;
     }
 }
 

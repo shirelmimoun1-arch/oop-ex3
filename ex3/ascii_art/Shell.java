@@ -16,6 +16,7 @@ public class Shell {
     /**
      * The ASCII chars array from 0 to 9.
      * Used as the default character set for the ASCII art generator.
+     *
      */
     public static final char[] DEAFAULT_ASCII_CHARS = {'0', '1', '2', '3', '4', '5', '6', '7', '9', '8'};
     /**
@@ -158,7 +159,6 @@ public class Shell {
 
     /**
      * Runs the ASCII art shell interface.
-     *
      * @param imageName The name of the image file to be processed.
      */
     public void run(String imageName) {
@@ -169,8 +169,6 @@ public class Shell {
             return;
         }
         this.imageProcessor = new ImageProcessor(image, DEFAULT_RESOLUTION);
-//        this.minRes = Math.max(1, image.getWidth() / image.getHeight());
-//        this.maxRes = image.getWidth();
         String userInput;
         do {
             System.out.print(PROMPT_MESSAGE);
@@ -195,7 +193,8 @@ public class Shell {
             changeRound(userInput);
         } else if (userInput.equals(OUTPUT_MESSAGE.trim()) || userInput.startsWith(OUTPUT_MESSAGE)) {
             handleOutput(userInput);
-        } else if (userInput.equals(RUN_ASCII_ALGORITHM.trim()) || userInput.startsWith(RUN_ASCII_ALGORITHM)) {
+        } else if (userInput.equals(RUN_ASCII_ALGORITHM.trim()) ||
+                userInput.startsWith(RUN_ASCII_ALGORITHM)) {
             handleAsciiAlgorithm();
         } else if (!userInput.equals(EXIT_MESSAGE.trim()) && !userInput.startsWith(EXIT_MESSAGE)) {
             String message = String.format(INCORRECT_FORMAT_MESSAGE, COMMAND_ERROR_MESSAGE);
@@ -211,7 +210,7 @@ public class Shell {
         }
         char[][] asciiImage = asciiAlgorithm.run();
         outPut.out(asciiImage);
-        imageProcessor.setResolutionChangeFlag(false);
+        imageProcessor.setResolutionHasChangedFlag(false);
     }
 
     private void handleOutput(String userInput) throws IncorrectFormatIOException {
@@ -300,8 +299,10 @@ public class Shell {
         }
     }
 
-    private void printAsciiList() {
-        for (Character asciiCar : this.subImgCharMatcher.asciiSet) {
+//    private void printAsciiList() {
+//        for (Character asciiCar : this.subImgCharMatcher.asciiSet) {
+    private void printAsciiList(){
+        for (Character asciiCar: this.subImgCharMatcher.getAsciiSet()){
             System.out.print(asciiCar);
         }
         System.out.println();
@@ -326,11 +327,13 @@ public class Shell {
     // sugested by the chat
     private void changeResolution(float factor) throws InvalidOperationException {
         float tempRes = this.imageProcessor.getResolution() * factor;
-        if (tempRes < this.imageProcessor.getMinRes() || tempRes > this.imageProcessor.getMaxRes()) {
+        if (tempRes < this.imageProcessor.getMinResolution() || tempRes >
+                this.imageProcessor.getMaxResolution()) {
             throw new InvalidOperationException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
         }
+        this.imageProcessor.setResolution((int)tempRes);
+        System.out.printf(RESOLUTION_SET, (int)tempRes);
         this.imageProcessor.setResolution((int) tempRes);
-//        imageProcessor.setResolutionChangeFlag(true);
         System.out.printf(RESOLUTION_SET, (int) tempRes);
         System.out.println();
     }
@@ -339,6 +342,8 @@ public class Shell {
         String[] parts = userInput.split(SPACE);
         if (parts.length == 1) {
             throwRoundException();
+//        if (parts.length == 1){
+//            throw new RoundIOException(ROUND_ERROR_MESSAGE);
         }
         switch (parts[1]) {
             case DOWN_MESSAGE -> subImgCharMatcher.setRound(DOWN_MESSAGE);
@@ -356,7 +361,6 @@ public class Shell {
 
     /**
      * The main method to run the ASCII art shell.
-     *
      * @param args the command-line arguments. The argument is the name of the image file.
      */
     public static void main(String[] args) {
@@ -367,10 +371,12 @@ public class Shell {
 }
 
 // TODO:
-//  1) Did we make the exceptions right?
-//  2) If we make getter and setter to resolution in ImageProcess dont we need to make it public?
-//  3) See if we can you the helper func in line 229 to the func in 199. (from chet)
-//  4) Is it better to use getters and setters or the field itself? resolution we made as a private field
+//  1) Handle the exception classes better: כמובן רק הצעה ובטוחה שיש משהו טוב יותר
+//      1. IncorrectFormatIOException for all incorrect command
+//      2. IncorrectSettingsIOException for chars too small
+//      3. IncorrectResolution IOException for resolution exceeding boundaries.
+//  2) Check in which package to put the exception classes.
+//  3) Is it better to use getters and setters or the field itself? resolution we made as a private field
 //     and made getter and setters but for all the rest we didnt.
 //  5) handle image field of shell.
 //  6) Handle the problem of a k.
