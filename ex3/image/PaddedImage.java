@@ -15,8 +15,8 @@ public class PaddedImage {
         this.originalImage = image;
     }
 
-    private boolean isPowerOfTwo(int n) {
-        return n > 0 && (n & (n - 1)) == 0;
+    private boolean isPowerOfTwo(int number) {
+        return number > 0 && (number & (number - 1)) == 0;
     }
 
     private int newDimension (int imageDimension){

@@ -11,11 +11,9 @@ import java.io.IOException;
  * @author Dan Nirel
  */
 public class Image {
-
     private final Color[][] pixelArray;
     private final int width;
     private final int height;
-
 
     public Image(String filename) throws IOException {
         BufferedImage im = ImageIO.read(new File(filename));

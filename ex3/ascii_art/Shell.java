@@ -147,7 +147,7 @@ public class Shell {
 
     private final SubImgCharMatcher subImgCharMatcher;
     private AsciiOutput outPut;
-    private ImageDivider imageProcessor;
+    private ImageDivider imageDevider;
 
     /**
      * Constructs a new Shell instance and initializes the output to the console.
@@ -168,7 +168,7 @@ public class Shell {
         } catch (IOException e) {
             return;
         }
-        this.imageProcessor = new ImageDivider(image, DEFAULT_RESOLUTION);
+        this.imageDevider = new ImageDivider(image, DEFAULT_RESOLUTION);
         String userInput;
         do {
             System.out.print(PROMPT_MESSAGE);
@@ -204,13 +204,13 @@ public class Shell {
     }
 
     private void handleAsciiAlgorithm() throws InvalidOperationException {
-        AsciiArtAlgorithm asciiAlgorithm = new AsciiArtAlgorithm(this.imageProcessor, this.subImgCharMatcher);
+        AsciiArtAlgorithm asciiAlgorithm = new AsciiArtAlgorithm(this.imageDevider, this.subImgCharMatcher);
         if (this.subImgCharMatcher.getAsciiSet().size() < 2) {
             throw new InvalidOperationException(ASCII_ALGORITHM_ERROR_MESSAGE);
         }
         char[][] asciiImage = asciiAlgorithm.run();
         outPut.out(asciiImage);
-        imageProcessor.setResolutionHasChangedFlag(false);
+        imageDevider.setResolutionHasChangedFlag(false);
     }
 
     private void handleOutput(String userInput) throws IncorrectFormatIOException {
@@ -261,13 +261,13 @@ public class Shell {
     }
 
     private void throwAddOrRemoveException(String command) throws IncorrectFormatIOException {
+        String message;
         if (command.equals(ADD_MESSAGE.trim())) {
-            String message = String.format(INCORRECT_FORMAT_MESSAGE, ADD_MESSAGE);
-            throw new IncorrectFormatIOException(message);
+            message = String.format(INCORRECT_FORMAT_MESSAGE, ADD_MESSAGE);
         } else {
-            String message = String.format(INCORRECT_FORMAT_MESSAGE, REMOVE_MESSAGE);
-            throw new IncorrectFormatIOException(message);
+            message = String.format(INCORRECT_FORMAT_MESSAGE, REMOVE_MESSAGE);
         }
+        throw new IncorrectFormatIOException(message);
     }
 
     private void addOrRemoveRangeOfCharacters(String command, String userInput)
@@ -324,12 +324,12 @@ public class Shell {
     // check if you can use it in the method above.
     // sugested by the chat
     private void changeResolution(float factor) throws InvalidOperationException {
-        float tempRes = this.imageProcessor.getResolution() * factor;
-        if (tempRes < this.imageProcessor.getMinResolution() || tempRes >
-                this.imageProcessor.getMaxResolution()) {
+        float tempRes = this.imageDevider.getResolution() * factor;
+        if (tempRes < this.imageDevider.getMinResolution() || tempRes >
+                this.imageDevider.getMaxResolution()) {
             throw new InvalidOperationException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
         }
-        this.imageProcessor.setResolution((int)tempRes);
+        this.imageDevider.setResolution((int)tempRes);
         System.out.printf(RESOLUTION_SET, (int)tempRes);
         System.out.println();
     }
@@ -365,14 +365,8 @@ public class Shell {
 }
 
 // TODO:
-//  1) Handle the exception classes better: כמובן רק הצעה ובטוחה שיש משהו טוב יותר
-//      1. IncorrectFormatIOException for all incorrect command
-//      2. IncorrectSettingsIOException for chars too small
-//      3. IncorrectResolution IOException for resolution exceeding boundaries.
 //  1.5) Smile :)
 //  2) Check in which package to put the exception classes.
 //  3) Is it better to use getters and setters or the field itself? resolution we made as a private field
 //     and made getter and setters but for all the rest we didnt.
-//  5) handle image field of shell.
-//  6) Handle the problem of a k.
 //

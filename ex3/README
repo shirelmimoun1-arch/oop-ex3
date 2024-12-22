@@ -4,15 +4,14 @@ shirlel25,talia3
 1.
 
 
-2.
-Choosing TreeMap to Store ASCII Characters and Their Normalized Brightness
-To store ASCII characters along with their brightness, we identified the Map structure as the most suitable
-choice.
-Based on the required operations, we decided to use the TreeMap class, which holds pairs of
-(Double, ArrayList<Character>) to store brightness values before normalization and the corresponding
-ASCII characters.
+2.  Choosing TreeMap to Store ASCII Characters and Their Normalized Brightness
+    To store ASCII characters along with their brightness, we identified the Map structure as the most suitable
+    choice.
+    Based on the required operations, we decided to use the TreeMap class, which holds pairs of
+    (Double, ArrayList<Character>) to store brightness values before normalization and the corresponding
+    ASCII characters.
 
-Advantages
+    Advantages:
     1) Dynamic Storage with ArrayList as Values:
         Using an ArrayList allows us to group all ASCII characters that share the same brightness without
         predefining the required space. This is especially useful since the number of characters with the
@@ -28,11 +27,11 @@ Advantages
           This ensures that recalculating the normalized brightness values is done only when necessary,
           improving performance.
 
-Choosing TreeMap to Store Normalized Brightness Values and Corresponding ASCII Characters
-We chose to use a TreeMap that holds pairs of (Double, Character) to store normalized brightness values
-and their corresponding ASCII characters.
+    Choosing TreeMap to Store Normalized Brightness Values and Corresponding ASCII Characters
+    We chose to use a TreeMap that holds pairs of (Double, Character) to store normalized brightness values
+    and their corresponding ASCII characters.
 
-Advantages:
+    Advantages:
     1) Sorted Data:
        The TreeMap maintains its keys in sorted order, making it ideal for operations that require range
        queries or locating the closest value to a given key.
@@ -40,12 +39,39 @@ Advantages:
        ensuring quick and accurate character matching based on brightness.
 
 
-Choosing TreeSet to Store ASCII Characters
-We chose to use a TreeSet to store all the ASCII characters.
+    Choosing TreeSet to Store ASCII Characters
+    We chose to use a TreeSet to store all the ASCII characters.
 
-Advantages:
+    Advantages:
     1) Automatically Sorted Data
        The TreeSet maintains its elements in natural order (sorted by ASCII value),
        making it ideal for operations requiring sorted output.
        This ensures that the ASCII characters can be efficiently printed in ascending order of their
        ASCII values without requiring additional sorting steps.
+
+
+3.  We created two custom exceptions to handle specific errors:
+	1. IncorrectFormatIOException:
+	This exception is used to handle cases where the input format is invalid.
+	For example, when users provide unsupported commands or incorrectly structured parameters,
+	this exception is raised with error message
+	2. InvalidOperationException:
+	This exception is used to handle cases where an operation fails due to unsuitable conditions.
+	For example, attempting to adjust the resolution beyond allowed limits or attempting to use a character
+	set that is too small.
+    Both exceptions extend the Exception class and are designed to throw detailed error messages
+    when necessary.
+
+4.  Changes to the API of SubImgCharMatcher and Their Necessity:
+    1) Added setRound(String kindOfRound) method:
+  	This method was added to allow the user to change kind of round(UP, DOWN, or ABSOLUTE).
+  	This flexibility is necessary for ensuring the algorithm can adapt to user preferences.
+  	By providing this method, the class allows users to control its behavior without needing to
+  	modify the internal logic, adhering to the principle of encapsulation
+  	2) Added getAsciiSet() method:
+  	This method was added to provide external access to the internal set of ASCII characters.
+  	By making this method public, other parts of the program can use the characters that are available.
+  	This aligns with the OOP principle of abstraction, where the internal details of an object are hidden,
+  	and only the necessary functionality is exposed to the user.
+  	In this case, the internal set of characters is encapsulated within the class,
+    but its data are made accessible through a public method, ensuring controlled access.
