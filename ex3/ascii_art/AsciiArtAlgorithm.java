@@ -17,10 +17,14 @@ public class AsciiArtAlgorithm {
      */
     public ImageDivider imageDivider;
 
-
-    public AsciiArtAlgorithm(ImageDivider imageProcessor, SubImgCharMatcher subImgCharMatcher) {
+    /**
+     *  Constructs an AsciiArtAlgorithm instance.
+     * @param imageDivider An ImageDivider instance used to divide the image into smaller regions.
+     * @param subImgCharMatcher A SubImgCharMatcher instance used to match sub-images to ASCII characters.
+     */
+    public AsciiArtAlgorithm(ImageDivider imageDivider, SubImgCharMatcher subImgCharMatcher) {
+        this.imageDivider = imageDivider;
         this.subImgCharMatcher = subImgCharMatcher;
-        this.imageDivider = imageProcessor;
     }
 
     /**

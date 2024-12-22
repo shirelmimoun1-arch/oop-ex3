@@ -97,11 +97,11 @@ shirlel25,talia3
 
 
 3.  We created two custom exceptions to handle specific errors:
-	1. IncorrectFormatIOException:
+	1) IncorrectFormatIOException:
 	This exception is used to handle cases where the input format is invalid.
 	For example, when users provide unsupported commands or incorrectly structured parameters,
 	this exception is raised with error message
-	2. InvalidOperationException:
+	2) InvalidOperationException:
 	This exception is used to handle cases where an operation fails due to unsuitable conditions.
 	For example, attempting to adjust the resolution beyond allowed limits or attempting to use a character
 	set that is too small.
