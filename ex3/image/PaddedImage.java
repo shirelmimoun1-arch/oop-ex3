@@ -3,14 +3,17 @@ package image;
 import java.awt.*;
 
 /**
- * This class represents a sub-image of an image.
- * It extends the Image class and provides methods to calculate the average brightness of the sub-image.
+ * This class represents an image with padding. The padding is done by adding white pixels to the image.
+ * The padding is done to make the image dimensions power of 2.
  */
 public class PaddedImage {
     private final Image originalImage;
     private Image paddedImage;
 
-
+    /**
+     * Constructs a new PaddedImage object.
+     * @param image - the image to be padded
+     */
     public PaddedImage(Image image) {
         this.originalImage = image;
     }
@@ -56,6 +59,10 @@ public class PaddedImage {
         this.paddedImage = new Image(newPixelArray, newWidth, newHeight);
     }
 
+    /**
+     * Returns the padded image.
+     * @return the padded image
+     */
     public Image getPaddedImage() {
         if (paddedImage == null) {
             createPaddedImage();

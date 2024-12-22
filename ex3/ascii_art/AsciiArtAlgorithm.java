@@ -13,14 +13,19 @@ public class AsciiArtAlgorithm {
      */
     public SubImgCharMatcher subImgCharMatcher;
     /**
-     * An image processor that handles image resolution and sub-image operations.
+     * An image processor that divides the image into sub-images.
      */
-    public ImageDivider imageProcessor;
+    public ImageDivider imageDivider;
 
 
-    public AsciiArtAlgorithm(ImageDivider imageProcessor, SubImgCharMatcher subImgCharMatcher) {
+    /**
+     * Constructor for AsciiArtAlgorithm.
+     * @param imageDivider - an image processor that divides the image into sub-images.
+     * @param subImgCharMatcher - a matcher that maps sub-image brightness to ASCII characters.
+     */
+    public AsciiArtAlgorithm(ImageDivider imageDivider, SubImgCharMatcher subImgCharMatcher) {
         this.subImgCharMatcher = subImgCharMatcher;
-        this.imageProcessor = imageProcessor;
+        this.imageDivider = imageDivider;
     }
 
     /**
@@ -28,17 +33,17 @@ public class AsciiArtAlgorithm {
      * @return a 2D char array representing the ASCII art.
      */
     public char[][] run() {
-        if(imageProcessor.getSubImageBrightnessMatrix() == null ||
-                imageProcessor.getResolutionHasChangedFlag()) {
-            imageProcessor.createSubImageBrightness2DArray();
+        if(imageDivider.getSubImageBrightnessMatrix() == null ||
+                imageDivider.getResolutionHasChangedFlag()) {
+            imageDivider.createSubImageBrightness2DArray();
         }
-        int numOfRows = imageProcessor.getSubImageBrightnessMatrix().length;
-        int numOfCols = imageProcessor.getSubImageBrightnessMatrix()[0].length;
+        int numOfRows = imageDivider.getSubImageBrightnessMatrix().length;
+        int numOfCols = imageDivider.getSubImageBrightnessMatrix()[0].length;
         char[][] asciiImage = new char[numOfRows][numOfCols];
         for (int i = 0; i < numOfRows; i++) {
             for (int j = 0; j < numOfCols; j++) {
                 asciiImage[i][j] = this.subImgCharMatcher.getCharByImageBrightness(
-                        imageProcessor.getSubImageBrightnessMatrix()[i][j]);
+                        imageDivider.getSubImageBrightnessMatrix()[i][j]);
             }
         }
         return asciiImage;

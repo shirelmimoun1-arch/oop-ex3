@@ -16,9 +16,8 @@ public class Shell {
     /**
      * The ASCII chars array from 0 to 9.
      * Used as the default character set for the ASCII art generator.
-     *
      */
-    public static final char[] DEAFAULT_ASCII_CHARS = {'0', '1', '2', '3', '4', '5', '6', '7', '9', '8'};
+    public static final char[] DEFAULT_ASCII_CHARS = {'0', '1', '2', '3', '4', '5', '6', '7', '9', '8'};
     /**
      * The prompt message displayed to the user in the console.
      */
@@ -154,7 +153,7 @@ public class Shell {
      */
     public Shell() {
         this.outPut = new ConsoleAsciiOutput();
-        this.subImgCharMatcher = new SubImgCharMatcher(DEAFAULT_ASCII_CHARS);
+        this.subImgCharMatcher = new SubImgCharMatcher(DEFAULT_ASCII_CHARS);
     }
 
     /**
@@ -321,8 +320,6 @@ public class Shell {
         }
     }
 
-    // check if you can use it in the method above.
-    // sugested by the chat
     private void changeResolution(float factor) throws InvalidOperationException {
         float tempRes = this.imageDevider.getResolution() * factor;
         if (tempRes < this.imageDevider.getMinResolution() || tempRes >
