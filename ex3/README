@@ -46,6 +46,8 @@ shirlel25,talia3
 
     -   Contains the SubImgCharMatcher class to access and modify ASCII character data as requested by
         the user. And also to update the round operation.
+    -   Contains the ImageDivider class to access the current resolution, the resolution boundaries,
+        and to provide to the AsciiArtAlgorithm constructor when making a new instance.
 
 
 2.  Choosing TreeMap to Store ASCII Characters and Their Normalized Brightness
