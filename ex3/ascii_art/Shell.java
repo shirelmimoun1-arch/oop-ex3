@@ -359,9 +359,3 @@ public class Shell {
 
 }
 
-// TODO:
-//  1.5) Smile :)
-//  2) Check in which package to put the exception classes.
-//  3) Is it better to use getters and setters or the field itself? resolution we made as a private field
-//     and made getter and setters but for all the rest we didnt.
-//
