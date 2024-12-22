@@ -42,6 +42,10 @@ public class ImageDivider {
         this.maxResolution = this.paddedImage.getWidth();
     }
 
+    /**
+     * This method returns the sub-images matrix.
+     * @return the sub-images matrix
+     */
     public double[][] getSubImageBrightnessMatrix(){
         if(subImageBrightnessMatrix == null ||
                 getResolutionHasChangedFlag()) {
@@ -116,6 +120,12 @@ public class ImageDivider {
         return avgGrey / MAX_COLOR_VALUE;
     }
 
+    /**
+     * Creates a 2D array representing the brightness of sub-images.
+     * The main image is divided into smaller sub-images, and the brightness
+     * of each sub-image is calculated and stored in a matrix.
+     */
+    public void createSubImageBrightness2DArray() {
     private void createSubImageBrightnessMatrix() {
         Image[][] subImagesMatrix = divideImage();
         int numOfRows = subImagesMatrix.length;
@@ -131,18 +141,33 @@ public class ImageDivider {
         }
     }
 
+    /**
+     * Flag indicating whether the resolution has changed.
+     * @return true if the resolution has changed, false otherwise.
+     */
     public boolean getResolutionHasChangedFlag() {
         return resolutionHasChangedFlag;
     }
 
+    /**
+     * Sets the flag to indicate whether the resolution has changed.
+     * @param resolutionChangeFlag the new value for the resolution change flag.
+     */
     public void setResolutionHasChangedFlag(boolean resolutionChangeFlag) {
         this.resolutionHasChangedFlag = resolutionChangeFlag;
     }
-
+    /**
+     * The minimum resolution setting.
+     * @return the minimum resolution value.
+     */
     public int getMinResolution() {
         return minResolution;
     }
 
+    /**
+     * The maximum resolution setting.
+     * @return the maximum resolution value.
+     */
     public int getMaxResolution() {
         return maxResolution;
     }
