@@ -121,3 +121,5 @@ shirlel25,talia3
   	and only the necessary functionality is exposed to the user.
   	In this case, the internal set of characters is encapsulated within the class,
     but its data are made accessible through a public method, ensuring controlled access.
+
+5.  We did not add any new public methods to the provided classes.
