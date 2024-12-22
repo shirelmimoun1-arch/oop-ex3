@@ -15,12 +15,12 @@ public class AsciiArtAlgorithm {
     /**
      * An image processor that handles image resolution and sub-image operations.
      */
-    public ImageDivider imageProcessor;
+    public ImageDivider imageDivider;
 
 
     public AsciiArtAlgorithm(ImageDivider imageProcessor, SubImgCharMatcher subImgCharMatcher) {
         this.subImgCharMatcher = subImgCharMatcher;
-        this.imageProcessor = imageProcessor;
+        this.imageDivider = imageProcessor;
     }
 
     /**
@@ -28,17 +28,13 @@ public class AsciiArtAlgorithm {
      * @return a 2D char array representing the ASCII art.
      */
     public char[][] run() {
-        if(imageProcessor.getSubImageBrightnessMatrix() == null ||
-                imageProcessor.getResolutionHasChangedFlag()) {
-            imageProcessor.createSubImageBrightnessMatrix();
-        }
-        int numOfRows = imageProcessor.getSubImageBrightnessMatrix().length;
-        int numOfCols = imageProcessor.getSubImageBrightnessMatrix()[0].length;
+        int numOfRows = imageDivider.getSubImageBrightnessMatrix().length;
+        int numOfCols = imageDivider.getSubImageBrightnessMatrix()[0].length;
         char[][] asciiImage = new char[numOfRows][numOfCols];
         for (int i = 0; i < numOfRows; i++) {
             for (int j = 0; j < numOfCols; j++) {
                 asciiImage[i][j] = this.subImgCharMatcher.getCharByImageBrightness(
-                        imageProcessor.getSubImageBrightnessMatrix()[i][j]);
+                        imageDivider.getSubImageBrightnessMatrix()[i][j]);
             }
         }
         return asciiImage;

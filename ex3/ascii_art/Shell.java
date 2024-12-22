@@ -107,7 +107,6 @@ public class Shell {
      * The error message for an incorrect format from user input.
      */
     public static final String INCORRECT_FORMAT_MESSAGE = "Did not %sdue to incorrect format.";
-
     /**
      * The error message for an invalid command.
      */
@@ -147,7 +146,7 @@ public class Shell {
 
     private final SubImgCharMatcher subImgCharMatcher;
     private AsciiOutput outPut;
-    private ImageDivider imageDevider;
+    private ImageDivider imageDivider;
 
     /**
      * Constructs a new Shell instance and initializes the output to the console.
@@ -168,7 +167,7 @@ public class Shell {
         } catch (IOException e) {
             return;
         }
-        this.imageDevider = new ImageDivider(image, DEFAULT_RESOLUTION);
+        this.imageDivider = new ImageDivider(image, DEFAULT_RESOLUTION);
         String userInput;
         do {
             System.out.print(PROMPT_MESSAGE);
@@ -204,13 +203,13 @@ public class Shell {
     }
 
     private void handleAsciiAlgorithm() throws InvalidOperationException {
-        AsciiArtAlgorithm asciiAlgorithm = new AsciiArtAlgorithm(this.imageDevider, this.subImgCharMatcher);
+        AsciiArtAlgorithm asciiAlgorithm = new AsciiArtAlgorithm(this.imageDivider, this.subImgCharMatcher);
         if (this.subImgCharMatcher.getAsciiSet().size() < 2) {
             throw new InvalidOperationException(ASCII_ALGORITHM_ERROR_MESSAGE);
         }
         char[][] asciiImage = asciiAlgorithm.run();
         outPut.out(asciiImage);
-        imageDevider.setResolutionHasChangedFlag(false);
+        imageDivider.setResolutionHasChangedFlag(false);
     }
 
     private void handleOutput(String userInput) throws IncorrectFormatIOException {
@@ -322,12 +321,12 @@ public class Shell {
     }
 
     private void changeResolution(float factor) throws InvalidOperationException {
-        float tempRes = this.imageDevider.getResolution() * factor;
-        if (tempRes < this.imageDevider.getMinResolution() || tempRes >
-                this.imageDevider.getMaxResolution()) {
+        float tempRes = this.imageDivider.getResolution() * factor;
+        if (tempRes < this.imageDivider.getMinResolution() || tempRes >
+                this.imageDivider.getMaxResolution()) {
             throw new InvalidOperationException(RESOLUTION_OUT_OF_RANGE_MESSAGE);
         }
-        this.imageDevider.setResolution((int)tempRes);
+        this.imageDivider.setResolution((int)tempRes);
         System.out.printf(RESOLUTION_SET, (int)tempRes);
         System.out.println();
     }

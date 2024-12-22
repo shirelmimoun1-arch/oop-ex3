@@ -43,6 +43,11 @@ public class ImageDivider {
     }
 
     public double[][] getSubImageBrightnessMatrix(){
+        if(subImageBrightnessMatrix == null ||
+                getResolutionHasChangedFlag()) {
+            createSubImageBrightnessMatrix();
+            setResolutionHasChangedFlag(false);
+        }
         return subImageBrightnessMatrix;
     }
 
@@ -111,7 +116,7 @@ public class ImageDivider {
         return avgGrey / MAX_COLOR_VALUE;
     }
 
-    public void createSubImageBrightnessMatrix() {
+    private void createSubImageBrightnessMatrix() {
         Image[][] subImagesMatrix = divideImage();
         int numOfRows = subImagesMatrix.length;
         int numOfCols = subImagesMatrix[0].length;

@@ -1,7 +1,51 @@
 shirlel25,talia3
 325000057,211449483
 
-1.
+1.  1) Image Class
+       Responsible for creating and managing images.
+
+    2) ImagePadder Class
+       Handles the creation of padded images. This class contains the Image class, and relies on it
+       to generate its padded version, ensuring the dimensions are compatible with further operations.
+
+    3) ImageDivider Class
+       The ImageDivider class is responsible for dividing padded images into sub-images based on a specified
+       resolution. It manages and updates relevant data structures to ensure accurate processing:
+
+    -   Sub-image Brightness Matrix: Maintains a matrix representing the brightness of all sub-images.
+        This matrix is updated only when:
+        1) The resolution changes, as provided by the user via the Shell class.
+        2) The ASCII art algorithm command is executed.
+        ensuring efficiency.
+    -   Resolution Boundaries: Manages and validates data related to resolution boundaries,
+        ensuring compatibility with image dimensions.
+    -   Dependencies: : Contains the ImagePadder class to ensure it only processes images with dimensions
+        that are powers of 2, as required for division.
+
+    4) SubImgCharMatcher Class
+       Responsible for the following tasks:
+
+    -   Data Management: Creating and managing data structures for ASCII characters and their corresponding
+        brightness values, both before and after normalization.
+    -   Character Matching: Matching ASCII characters to sub-images based on brightness levels,
+        utilizing the provided rounding method.
+    -   Round Queries: Maintains the configuration for the rounding method used to adapt the closest
+        brightness value from the data structure to a sub-image. This configuration is updated through
+        the Shell class, where the rounding method is provided.
+
+    5) AsciiArtAlgorithm Class
+       Manages the creation of ASCII art images.
+
+    -   Contains both the ImageDivider and SubImgCharMatcher classes.
+    -   Retrieves the sub-image brightnesses matrix from the ImageDivider class, and determines the ASCII
+        character with the closest brightness from a public method in the SubImgCharMatcher class,
+        to generates the final ASCII art output.
+
+    6) Shell Class
+       Facilitates user interaction and management of ASCII image parameters.
+
+    -   Contains the SubImgCharMatcher class to access and modify ASCII character data as requested by
+        the user. And also to update the round operation.
 
 
 2.  Choosing TreeMap to Store ASCII Characters and Their Normalized Brightness
