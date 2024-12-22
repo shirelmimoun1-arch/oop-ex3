@@ -36,7 +36,7 @@ public class ImageDivider {
      * @param resolution - the resolution of the originalImage
      */
     public ImageDivider(Image originalImage, int resolution) {
-        this.paddedImage = new PaddedImage(originalImage).getPaddedImage();
+        this.paddedImage = new ImagePadder(originalImage).getPaddedImage();
         this.resolution = resolution;
         this.minResolution = Math.max(1, this.paddedImage.getWidth() / this.paddedImage.getHeight());
         this.maxResolution = this.paddedImage.getWidth();
@@ -111,7 +111,7 @@ public class ImageDivider {
         return avgGrey / MAX_COLOR_VALUE;
     }
 
-    public void createSubImageBrightness2DArray() {
+    public void createSubImageBrightnessMatrix() {
         Image[][] subImagesMatrix = divideImage();
         int numOfRows = subImagesMatrix.length;
         int numOfCols = subImagesMatrix[0].length;

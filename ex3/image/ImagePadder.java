@@ -6,12 +6,12 @@ import java.awt.*;
  * This class represents a sub-image of an image.
  * It extends the Image class and provides methods to calculate the average brightness of the sub-image.
  */
-public class PaddedImage {
+public class ImagePadder {
     private final Image originalImage;
     private Image paddedImage;
 
 
-    public PaddedImage(Image image) {
+    public ImagePadder(Image image) {
         this.originalImage = image;
     }
 

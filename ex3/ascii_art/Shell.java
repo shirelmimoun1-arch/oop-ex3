@@ -321,8 +321,6 @@ public class Shell {
         }
     }
 
-    // check if you can use it in the method above.
-    // sugested by the chat
     private void changeResolution(float factor) throws InvalidOperationException {
         float tempRes = this.imageDevider.getResolution() * factor;
         if (tempRes < this.imageDevider.getMinResolution() || tempRes >

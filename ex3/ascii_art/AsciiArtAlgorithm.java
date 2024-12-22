@@ -30,7 +30,7 @@ public class AsciiArtAlgorithm {
     public char[][] run() {
         if(imageProcessor.getSubImageBrightnessMatrix() == null ||
                 imageProcessor.getResolutionHasChangedFlag()) {
-            imageProcessor.createSubImageBrightness2DArray();
+            imageProcessor.createSubImageBrightnessMatrix();
         }
         int numOfRows = imageProcessor.getSubImageBrightnessMatrix().length;
         int numOfCols = imageProcessor.getSubImageBrightnessMatrix()[0].length;
