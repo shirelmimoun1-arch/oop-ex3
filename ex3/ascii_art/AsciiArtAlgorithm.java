@@ -25,7 +25,6 @@ public class AsciiArtAlgorithm {
 
     /**
      * Runs the ASCII art conversion algorithm on the image.
-     *
      * @return a 2D char array representing the ASCII art.
      */
     public char[][] run() {
