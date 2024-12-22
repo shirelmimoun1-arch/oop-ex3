@@ -37,7 +37,7 @@ public class ImageDivider {
      * @param resolution - the resolution of the originalImage.
      */
     public ImageDivider(Image originalImage, int resolution) {
-        this.paddedImage = new PaddedImage(originalImage).getPaddedImage();
+        this.paddedImage = new ImagePadder(originalImage).getPaddedImage();
         this.resolution = resolution;
         this.minResolution = Math.max(1, this.paddedImage.getWidth() / this.paddedImage.getHeight());
         this.maxResolution = this.paddedImage.getWidth();

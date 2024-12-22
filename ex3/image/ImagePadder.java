@@ -6,7 +6,7 @@ import java.awt.*;
  * This class represents an image with padding. The padding is done by adding white pixels to the image.
  * The padding is done to make the image dimensions power of 2.
  */
-public class PaddedImage {
+public class ImagePadder {
     private final Image originalImage;
     private Image paddedImage;
 
@@ -14,7 +14,7 @@ public class PaddedImage {
      * Constructs a new PaddedImage object.
      * @param image - the image to be padded
      */
-    public PaddedImage(Image image) {
+    public ImagePadder(Image image) {
         this.originalImage = image;
     }
 
