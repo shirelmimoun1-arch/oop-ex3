@@ -5,7 +5,7 @@ import java.awt.*;
 /**
  * This class represents an image processor that can pad and divide an image into smaller images.
  */
-public class ImageProcessor {
+public class ImageDivider {
     /**
      * Constants for the red color factors used in the grayscale conversion.
      */
@@ -25,10 +25,9 @@ public class ImageProcessor {
 
     private boolean resolutionHasChangedFlag;
     private int resolution ;
-    private final Image originalImage;
     private final int minResolution;
     private final int maxResolution;
-    private Image paddedImage;
+    private final Image paddedImage;
     private double[][] subImageBrightnessMatrix;
 
     /**
@@ -36,12 +35,11 @@ public class ImageProcessor {
      * @param originalImage      - the originalImage to be processed
      * @param resolution - the resolution of the originalImage
      */
-    public ImageProcessor(Image originalImage, int resolution) {
-        this.originalImage = originalImage;
+    public ImageDivider(Image originalImage, int resolution) {
+        this.paddedImage = new PaddedImage(originalImage).getPaddedImage();
         this.resolution = resolution;
-        createPaddedImage();
-        this.minResolution = Math.max(1, paddedImage.getWidth() / paddedImage.getHeight());
-        this.maxResolution = paddedImage.getWidth();
+        this.minResolution = Math.max(1, this.paddedImage.getWidth() / this.paddedImage.getHeight());
+        this.maxResolution = this.paddedImage.getWidth();
     }
 
     public double[][] getSubImageBrightnessMatrix(){
@@ -63,50 +61,6 @@ public class ImageProcessor {
     public void setResolution(int newResolution){
         this.resolution = newResolution;
         setResolutionHasChangedFlag(true);
-    }
-
-    private boolean isPowerOfTwo(int n) {
-        return n > 0 && (n & (n - 1)) == 0;
-    }
-
-    private int[] closePower2(int heightImage, int widthImage) {
-        int[] sizeImage = new int[2];
-        if (isPowerOfTwo(heightImage)) {
-            sizeImage[0] = heightImage;
-        } else {
-            double log2 = Math.log(heightImage) / Math.log(2);
-            sizeImage[0] = (int) Math.pow(2, Math.ceil(log2));
-        }
-        if (isPowerOfTwo(widthImage)) {
-            sizeImage[1] = widthImage;
-        } else {
-            double log2 = Math.log(widthImage) / Math.log(2);
-            sizeImage[1] = (int) Math.pow(2, Math.ceil(log2));
-        }
-        return sizeImage;
-    }
-
-    private void createPaddedImage() {
-        int[] newSize = closePower2(originalImage.getHeight(), originalImage.getWidth());
-        int newHeight = newSize[0];
-        int newWidth = newSize[1];
-        // For symmetry padding:
-        int padTop = (newHeight - originalImage.getHeight()) / 2;
-        int padLeft = (newWidth - originalImage.getWidth()) / 2;
-        Color[][] newPixelArray = new Color[newHeight][newWidth];
-        // Fill with white
-        for (int i = 0; i < newHeight; i++) {
-            for (int j = 0; j < newWidth; j++) {
-                newPixelArray[i][j] = Color.WHITE;
-            }
-        }
-        // Copy original image
-        for (int i = 0; i < originalImage.getHeight(); i++) {
-            for (int j = 0; j < originalImage.getWidth(); j++) {
-                newPixelArray[i + padTop][j + padLeft] = originalImage.getPixel(i, j);
-            }
-        }
-        this.paddedImage = new Image(newPixelArray, newWidth, newHeight);
     }
 
     private Image[][] divideImage() {

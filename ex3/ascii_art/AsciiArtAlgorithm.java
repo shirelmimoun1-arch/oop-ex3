@@ -1,6 +1,6 @@
 package ascii_art;
 
-import image.ImageProcessor;
+import image.ImageDivider;
 import image_char_matching.SubImgCharMatcher;
 
 /**
@@ -15,10 +15,10 @@ public class AsciiArtAlgorithm {
     /**
      * An image processor that handles image resolution and sub-image operations.
      */
-    public ImageProcessor imageProcessor;
+    public ImageDivider imageProcessor;
 
 
-    public AsciiArtAlgorithm(ImageProcessor imageProcessor, SubImgCharMatcher subImgCharMatcher) {
+    public AsciiArtAlgorithm(ImageDivider imageProcessor, SubImgCharMatcher subImgCharMatcher) {
         this.subImgCharMatcher = subImgCharMatcher;
         this.imageProcessor = imageProcessor;
     }

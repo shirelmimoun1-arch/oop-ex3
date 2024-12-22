@@ -4,7 +4,7 @@ import ascii_output.AsciiOutput;
 import ascii_output.ConsoleAsciiOutput;
 import ascii_output.HtmlAsciiOutput;
 import image.Image;
-import image.ImageProcessor;
+import image.ImageDivider;
 import image_char_matching.SubImgCharMatcher;
 
 import java.io.IOException;
@@ -147,7 +147,7 @@ public class Shell {
 
     private final SubImgCharMatcher subImgCharMatcher;
     private AsciiOutput outPut;
-    private ImageProcessor imageProcessor;
+    private ImageDivider imageProcessor;
 
     /**
      * Constructs a new Shell instance and initializes the output to the console.
@@ -168,7 +168,7 @@ public class Shell {
         } catch (IOException e) {
             return;
         }
-        this.imageProcessor = new ImageProcessor(image, DEFAULT_RESOLUTION);
+        this.imageProcessor = new ImageDivider(image, DEFAULT_RESOLUTION);
         String userInput;
         do {
             System.out.print(PROMPT_MESSAGE);
