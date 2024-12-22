@@ -8,21 +8,10 @@ import java.util.*;
  * Handles the matching of sub-image brightness values to ASCII characters.
  */
 public class SubImgCharMatcher {
-    /**
-     * A set of ASCII characters used for matching.
-     */
+
     private TreeSet<Character> asciiSet;
-    /**
-     * Maps brightness values to ASCII characters (step 1 of normalization).
-     */
     private TreeMap<Double, ArrayList<Character>> brightnessAsciiMapStep1;
-    /**
-     * Maps normalized brightness values to ASCII characters (step 2 of normalization).
-     */
     private TreeMap<Double, Character> brightnessAsciiMapStep2;
-    /**
-     * Determines the rounding behavior when matching brightness to characters.
-     */
     private String kindOfRound;
 
 
@@ -41,6 +30,10 @@ public class SubImgCharMatcher {
         createAsciiBrightnessMapStep1(charset);
     }
 
+    /**
+     * Gets the set of ASCII characters used for matching.
+     * @return the set of ASCII characters.
+     */
     public TreeSet<Character> getAsciiSet(){
         return this.asciiSet;
     }
