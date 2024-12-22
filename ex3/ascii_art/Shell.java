@@ -208,7 +208,6 @@ public class Shell {
         }
         char[][] asciiImage = asciiAlgorithm.run();
         outPut.out(asciiImage);
-        imageDivider.setResolutionHasChangedFlag(false);
     }
 
     private void handleOutput(String userInput) throws IncorrectFormatIOException {
